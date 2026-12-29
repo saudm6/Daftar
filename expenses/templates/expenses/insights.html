@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% trans "Insights" %} · {% trans "Daftar" %}{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>{% trans "Insights" %}</h1></div>
+{% if chart_data.expenses %}
+<div class="stack">
+    <section class="card" id="pivot"></section>
+    <section class="card" id="forecast"></section>
+</div>
+<noscript><p class="note">{% trans "The pivot table needs JavaScript. Your expenses are listed on the Expenses page." %}</p></noscript>
+{{ chart_data|json_script:"expense-data" }}
+{% else %}
+<section class="card empty-state">{% trans "Add an expense to see insights." %} <a href="{% url 'add_expense' %}" data-modal>{% trans "Add expense" %}</a></section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}{% if chart_data.expenses %}<script src="{% static 'registration/js/charts.js' %}"></script>
+<script src="{% static 'expenses/insights.js' %}"></script>{% endif %}{% endblock %}

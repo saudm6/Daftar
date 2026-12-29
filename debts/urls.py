@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path('debts/', views.debt_list, name='debts'),
     path('debts/add/', views.add_debt, name='add_debt'),
+    path('debts/pay/', views.record_payment, name='record_payment'),
     path('debts/<int:debt_id>/', views.debt_details, name='debt_details'),
     path('debts/<int:debt_id>/edit/', views.edit_debt, name='edit_debt'),
     path('debts/<int:debt_id>/delete/', views.delete_debt, name='delete_debt'),

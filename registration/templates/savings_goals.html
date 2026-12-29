@@ -1,26 +1,114 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% load currency %}
+{% load ui %}
 
-{% block title %}{% trans "Manage Savings Goals" %} · {% trans "Daftar" %}{% endblock %}
+{% block title %}{% trans "Savings" %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>{% if goal %}{% trans "Edit goal" %}{% else %}{% trans "Create savings goal" %}{% endif %}</h1>
-    {% rial as currency %}<p>{% blocktrans %}Set a target amount in {{ currency }} and the date you want it by{% endblocktrans %}</p>
-</div>
-
-<div class="card">
-    <form method="post">
+{% if show_form %}
+<section class="card sheet">
+    <h1>{% if goal %}{% trans "Edit goal" %}{% else %}{% trans "New goal" %}{% endif %}</h1>
+    <form method="post" action="{% if goal %}{% url 'manage_savings_goal' goal.id %}{% else %}{% url 'manage_savings_goal' %}{% endif %}">
         {% csrf_token %}
         {% include '_form_fields.html' %}
-        <button type="submit" class="btn">{% if goal %}{% trans "Update goal" %}{% else %}{% trans "Create goal" %}{% endif %}</button>
-        {% if goal %}<a href="{% url 'manage_savings_goal' %}" class="btn btn-secondary">{% trans "Cancel editing" %}</a>{% endif %}
+        <button type="submit" class="btn btn-block">{% if goal %}{% trans "Update goal" %}{% else %}{% trans "Create goal" %}{% endif %}</button>
+        <div class="form-links"><a href="{% url 'manage_savings_goal' %}" class="link" data-close>{% if goal %}{% trans "Cancel editing" %}{% else %}{% trans "Cancel" %}{% endif %}</a></div>
     </form>
+</section>
+{% endif %}
+
+<div class="page-head">
+    {% if show_form %}<h2>{% trans "Savings" %}</h2>{% else %}<h1>{% trans "Savings" %}</h1>{% endif %}
+    <div class="actions"><a href="{% url 'manage_savings_goal' %}?new=1" class="btn" data-modal>{% icon 'add' %}{% trans "New goal" %}</a></div>
 </div>
 
-<div class="card">
-    <h2 class="card-title">{% trans "Your goals" %}</h2>
+<div class="stack">
+{% if goals %}
+<div class="goal-cards">
+    {% for goal in goals %}
+    <section class="card">
+        <div class="between"><h2><a href="{% url 'goal_details' goal.id %}"><bdi>{{ goal.name }}</bdi></a></h2>{% icon 'savings' %}</div>
+        <div class="figure">{{ goal.saved|money }}</div>
+        <div class="track" role="img" aria-label="{% blocktrans with percentage=goal.progress_percentage name=goal.name %}{{ percentage }}% of {{ name }} saved{% endblocktrans %}"><span style="width: {{ goal.progress_percentage }}%"></span></div>
+        <p class="muted">{% blocktrans with percentage=goal.progress_percentage amount=goal.target_amount|money %}{{ percentage }}% of {{ amount }}{% endblocktrans %} · {% if goal.progress_percentage >= 100 %}{% trans "Funded" %}{% elif goal.days_left >= 0 %}{{ goal.target_date|date:"j M Y" }}{% else %}<span class="negative">{% blocktrans count count=goal.days_overdue %}{{ count }} day overdue{% plural %}{{ count }} days overdue{% endblocktrans %}</span>{% endif %}</p>
+        <div class="actions"><a href="{% url 'contribute' %}?goal={{ goal.id }}" class="btn btn-secondary" data-modal aria-label="{% blocktrans with name=goal.name %}Add money to {{ name }}{% endblocktrans %}">{% trans "Add savings" %}</a><a href="{% url 'manage_savings_goal' goal.id %}" class="link" data-modal aria-label="{% blocktrans with name=goal.name %}Edit {{ name }}{% endblocktrans %}">{% trans "Edit" %}</a></div>
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if has_goals %}
+<div class="grid">
+    <div class="card">
+        <h2 class="card-title">{% trans "Saved each month" %}</h2>
+        {% if monthly_target %}
+        {% with month=latest.month|date:"F" deposited=latest.deposited|money target=monthly_target|money %}
+        {% if monthly_target_left %}
+        <div class="label negative">{% blocktrans %}Below target in {{ month }}{% endblocktrans %}</div>
+        <div class="figure negative">{{ monthly_target_left|money }}<span class="unit unit-after negative">{% trans "short" %}</span></div>
+        <p class="sub">{% blocktrans %}{{ deposited }} deposited of the {{ target }} monthly target{% endblocktrans %}</p>
+        {% else %}<p class="sub">{% blocktrans %}{{ month }}: {{ deposited }} deposited, monthly target of {{ target }} reached{% endblocktrans %}</p>{% endif %}
+        {% endwith %}
+        <div class="progress-track{% if monthly_target_left %} short{% endif %}" role="img" aria-label="{% blocktrans with percentage=monthly_target_percentage %}{{ percentage }}% of the monthly target deposited{% endblocktrans %}">
+            <div class="progress-fill" style="width: {{ monthly_target_percentage }}%;"></div>
+        </div>
+        {% else %}
+        <p class="sub"><a href="{% url 'preferences' %}">{% trans "Set a monthly saving target" %}</a></p>
+        {% endif %}
+        {% with month=latest.month|date:"F" last=previous.month|date:"F" amount=net_change|money %}
+        <p class="sub{% if net_change < 0 %} negative{% elif net_change > 0 %} positive{% endif %}">{% if net_change > 0 %}{% blocktrans %}{{ month }}: {{ amount }} more than {{ last }}{% endblocktrans %}{% elif net_change < 0 %}{% blocktrans with amount=net_change|cut:"-"|money %}{{ month }}: {{ amount }} less than {{ last }}{% endblocktrans %}{% else %}{% blocktrans %}{{ month }}: the same as {{ last }}{% endblocktrans %}{% endif %}</p>
+        {% if salary_day > 1 %}<p class="sub">{% blocktrans %}Each month runs from payday on day {{ salary_day }}, so money moved before payday counts toward the month before{% endblocktrans %}</p>{% endif %}
+        {% endwith %}
+        <div class="ledger-scroll" tabindex="0" role="region" aria-label="{% trans 'Saved each month' %}">
+        <table class="ledger">
+            <thead>
+                <tr><th>{% trans "Month" %}</th><th class="amount">{% trans "Deposit" %} ({% rial %})</th><th class="amount">{% trans "Withdrawal" %} ({% rial %})</th><th class="amount">{% trans "Net saved" %} ({% rial %})</th></tr>
+            </thead>
+            <tbody>
+                {% for row in monthly %}
+                <tr>
+                    <td class="date">{{ row.month|date:"F Y" }}</td>
+                    <td class="amount num"><bdi dir="ltr">{{ row.deposited|floatformat:"2g" }}</bdi></td>
+                    <td class="amount num"><bdi dir="ltr">{{ row.withdrawn|floatformat:"2g" }}</bdi></td>
+                    <td class="amount num {% if row.net < 0 %}negative{% elif row.net > 0 %}positive{% endif %}"><bdi dir="ltr">{% if row.net < 0 %}−{% endif %}{{ row.net|floatformat:"2g"|cut:"-" }}</bdi></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    <div class="stack">
+        <div class="card">
+            <div class="label">{% trans "Total saved" %}</div>
+            <div class="figure">{{ total_saved|money }}</div>
+            <div class="sub">{% blocktrans count count=goal_count with percentage=overall_percentage target=total_target|money %}{{ percentage }}% funded of {{ target }} across {{ count }} open goal{% plural %}{{ percentage }}% funded of {{ target }} across {{ count }} open goals{% endblocktrans %}</div>
+        </div>
+        <div class="card">
+            <div class="label">{% trans "Nearest target date" %}</div>
+            {% if upcoming_goal %}
+                <div class="upcoming-name"><bdi>{{ upcoming_goal.goal.name }}</bdi></div>
+                <div class="sub">{{ upcoming_goal.goal.target_date|date:"j M Y" }}</div>
+                {% if upcoming_goal.days_left >= 0 %}
+                    <div class="figure num">{{ upcoming_goal.days_left }}<span class="unit unit-after">{% blocktrans count count=upcoming_goal.days_left %}day left{% plural %}days left{% endblocktrans %}</span></div>
+                {% else %}
+                    <div class="figure num negative">{{ upcoming_goal.days_overdue }}<span class="unit unit-after negative">{% blocktrans count count=upcoming_goal.days_overdue %}day overdue{% plural %}days overdue{% endblocktrans %}</span></div>
+                    <a href="{% url 'manage_savings_goal' upcoming_goal.goal.id %}">{% trans "Move date" %}</a>
+                {% endif %}
+                {% for late in also_overdue %}
+                    <p class="overdue-note">{% blocktrans count count=late.days_overdue with name=late.goal.name %}<bdi>{{ name }}</bdi> is <span class="negative">{{ count }} day overdue</span>.{% plural %}<bdi>{{ name }}</bdi> is <span class="negative">{{ count }} days overdue</span>.{% endblocktrans %} <a href="{% url 'manage_savings_goal' late.goal.id %}" aria-label="{% blocktrans with name=late.goal.name %}Move date of {{ name }}{% endblocktrans %}">{% trans "Move date" %}</a></p>
+                {% endfor %}
+            {% else %}
+                <div class="upcoming-name">{% trans "All funded" %}</div>
+                <div class="sub">{% trans "Every goal has reached its target" %}</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<details class="card manage"{% if selected_category or sort_by %} open{% endif %}>
+    <summary>{% trans "Sort, filter or delete goals" %}</summary>
     {% if goals or selected_category %}
     <form method="get" class="filter-bar">
         <div>
@@ -89,7 +177,7 @@
             <div class="empty-state">{% if selected_category %}{% trans "No goals match this filter" %}{% elif accomplished %}{% trans "No open goals" %}{% else %}{% trans "No savings goals yet" %}{% endif %}</div>
         {% endif %}
     </form>
-</div>
+</details>
 
 {% if accomplished %}
 <div class="card">
@@ -120,9 +208,9 @@
 </div>
 {% endif %}
 
-{% if goals or accomplished %}
 <div class="page-actions">
-    <a href="{% url 'contribute' %}" class="btn btn-secondary">{% trans "Add a transaction" %}</a>
+    <a href="{% url 'contribute' %}" class="btn btn-secondary">{% trans "Transactions" %}</a>
+    <a href="{% url 'manage_wishlist' %}" class="btn btn-secondary">{% trans "Wishlist" %}</a>
 </div>
-{% endif %}
+</div>
 {% endblock %}

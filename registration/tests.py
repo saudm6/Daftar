@@ -271,7 +271,7 @@ class PolishTests(TestCase):
     def test_percentages_never_overstate(self):
         self._goal('Almost', saved=996)
         self._goal('Over', target=100, saved=900)
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('manage_savings_goal'))
         # 996 + 100 (surplus ignored) of 1100
         self.assertEqual(response.context['overall_percentage'], 99)
         almost = next(g for g in response.context['goal_progress'] if g['goal'].name == 'Almost')
@@ -280,7 +280,7 @@ class PolishTests(TestCase):
     def test_overdue_goal_does_not_hide_the_next_one(self):
         self._goal('Late', days=-40)
         self._goal('Soon', days=10)
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('manage_savings_goal'))
         self.assertEqual(response.context['upcoming_goal']['goal'].name, 'Soon')
         self.assertContains(response, 'Move date')
 
@@ -357,7 +357,7 @@ class MonthlySavingsTests(TestCase):
         for amount, kind, when in [(100, 'deposit', at(two_ago, 26)), (30, 'withdrawal', at(two_ago, 27)), (50, 'deposit', at(two_ago, 10))]:
             c = Contribution.objects.create(savings_goal=goal, amount=amount, transaction_type=kind)
             Contribution.objects.filter(pk=c.pk).update(date=when)
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('manage_savings_goal'))
         rows = {m['month']: (m['deposited'], m['withdrawn'], m['net']) for m in response.context['monthly']}
         self.assertEqual(len(rows), 6)
         self.assertEqual(rows[two_ago], (100, 30, 70))  # paid on the 26th, so the 10th went to the month before
@@ -373,12 +373,12 @@ class MonthlySavingsTests(TestCase):
         Contribution.objects.create(savings_goal=trip, amount=100)
         Contribution.objects.create(savings_goal=car, amount=50)
         Contribution.objects.create(savings_goal=car, amount=30, transaction_type='withdrawal')
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('manage_savings_goal'))
         self.assertEqual(response.context['monthly_target_left'], 40)
         self.assertContains(response, '78% of the monthly target deposited')
         self.assertContains(response, 'Below target in')
         Contribution.objects.create(savings_goal=car, amount=45)
-        response = self.client.get(reverse('home'))
+        response = self.client.get(reverse('manage_savings_goal'))
         self.assertContains(response, 'reached')
         self.assertNotContains(response, 'Below target in')
         self.assertContains(response, '100% of the monthly target deposited')
@@ -388,17 +388,17 @@ class MonthlySavingsTests(TestCase):
         for u in (user, other):
             SavingsGoal.objects.create(user=u, name='Trip', target_amount=1000, target_date=date.today() + timedelta(days=90))
         self.client.force_login(user, backend='django.contrib.auth.backends.ModelBackend')
-        self.assertContains(self.client.get(reverse('home')), 'Set a monthly saving target')  # nothing is imposed on a new account
+        self.assertContains(self.client.get(reverse('manage_savings_goal')), 'Set a monthly saving target')  # nothing is imposed on a new account
         for bad in ({'salary_day': 29, 'monthly_target': 50}, {'salary_day': 0}, {'salary_day': 5, 'monthly_target': 0}):
             self.assertEqual(self.client.post(reverse('preferences'), bad).status_code, 200)
         self.assertFalse(Preferences.objects.exists())
         self.client.post(reverse('preferences'), {'salary_day': 5, 'monthly_target': '75'})
         self.client.post(reverse('preferences'), {'salary_day': 10, 'monthly_target': '80'})  # saving again updates it
-        home = self.client.get(reverse('home'))
+        home = self.client.get(reverse('manage_savings_goal'))
         self.assertEqual((home.context['salary_day'], home.context['monthly_target_left']), (10, 80))
         self.assertContains(home, 'payday on day 10')
         self.client.post(reverse('preferences'), {'salary_day': 10, 'monthly_target': ''})
-        self.assertNotContains(self.client.get(reverse('home')), 'Below target in')
+        self.assertNotContains(self.client.get(reverse('manage_savings_goal')), 'Below target in')
         self.assertEqual(Preferences.objects.get().user, user)
         self.client.logout()
         self.assertEqual(self.client.get(reverse('preferences')).status_code, 302)

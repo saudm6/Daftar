@@ -1,84 +1,49 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% load currency %}
+{% load ui %}
+{% load static %}
 
 {% block title %}{% trans "Expenses" %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header dashboard-header">
-    <div>
-        <h1>{% trans "Expenses" %}</h1>
+<div class="page-head">
+    <h1>{% trans "Expenses" %}</h1>
+    <div class="actions"><a href="{% url 'add_expense' %}" class="btn" data-modal>{% icon 'add' %}{% trans "Add expense" %}</a></div>
+</div>
+
+{# The scripts replace this block with charts and filters. Without them it is one month at a time. #}
+<div id="expenses">
+    <div class="filterbar">
+        <div class="figure">{{ summary.total|money }}</div>
         <nav class="month-nav" aria-label="{% trans 'Month' %}">
             <a href="?month={{ previous_month|date:'Y-m' }}" aria-label="{{ previous_month|date:'F Y' }}"><span class="flip" aria-hidden="true">←</span></a>
             <span>{{ summary.month|date:"F Y" }}</span>
             {% if next_month %}<a href="?month={{ next_month|date:'Y-m' }}" aria-label="{{ next_month|date:'F Y' }}"><span class="flip" aria-hidden="true">→</span></a>{% endif %}
         </nav>
     </div>
-    <div class="page-actions">
-        <a href="{% url 'add_expense' %}" class="btn">{% trans "Add expense" %}</a>
-        <a href="{% url 'budgets' %}" class="btn btn-secondary">{% trans "Set budgets" %}</a>
-    </div>
+    <section class="card">
+        <div class="between heading"><h2>{% trans "Transactions" %}</h2><span class="muted">{{ summary.expenses|length }}</span></div>
+        {% for expense in summary.expenses %}{% include 'expenses/_item.html' %}{% empty %}
+        <div class="empty-state">{% blocktrans with month=summary.month|date:"F" %}No expenses in {{ month }}.{% endblocktrans %} <a href="{% url 'add_expense' %}" data-modal>{% trans "Add expense" %}</a></div>{% endfor %}
+    </section>
 </div>
 
-<div class="cover">
-    <div class="label">{% blocktrans with month=summary.month|date:"F" %}Spent in {{ month }}{% endblocktrans %}</div>
-    <div class="figure num"><bdi dir="ltr"><span class="unit">{% rial %}</span>{{ summary.total|floatformat:"2g" }}</bdi></div>
+<section class="card budgets">
+    <div class="between heading"><h2>{% blocktrans with month=summary.month|date:"F" %}Budgets in {{ month }}{% endblocktrans %}</h2><a class="link" href="{% url 'budgets' %}" data-modal>{% trans "Set budgets" %}</a></div>
     {% if summary.budget %}
-        <div class="sub">
-            {% if summary.budget_over %}{% blocktrans with amount=summary.budget_over|money total=summary.budget|money %}Over budget by {{ amount }} of {{ total }} budgeted{% endblocktrans %}{% else %}{% blocktrans with amount=summary.budget_left|money total=summary.budget|money %}{{ amount }} left of {{ total }} budgeted{% endblocktrans %}{% endif %}
+        <p class="muted">{% if summary.budget_over %}<span class="negative">{% blocktrans with amount=summary.budget_over|money total=summary.budget|money %}Over budget by {{ amount }} of {{ total }} budgeted{% endblocktrans %}</span>{% else %}{% blocktrans with amount=summary.budget_left|money total=summary.budget|money %}{{ amount }} left of {{ total }} budgeted{% endblocktrans %}{% endif %}</p>
+        {% for row in summary.categories %}{% if row.limit %}
+        <div class="budget-row">
+            <span>{{ row.label }}</span>
+            <span class="{% if row.over %}negative{% else %}muted{% endif %}">{% if row.over %}{% blocktrans with amount=row.over|money %}Over by {{ amount }}{% endblocktrans %}{% else %}{% blocktrans with amount=row.left|money %}{{ amount }} left{% endblocktrans %}{% endif %}</span>
+            <div class="track{% if row.over %} over{% endif %}" role="img" aria-label="{% blocktrans with percentage=row.percentage category=row.label %}{{ percentage }}% of the {{ category }} budget spent{% endblocktrans %}"><span style="width: {{ row.percentage }}%"></span></div>
         </div>
-        <div class="progress-track" role="img" aria-label="{% blocktrans with percentage=summary.budget_percentage %}{{ percentage }}% of budget spent{% endblocktrans %}">
-            <div class="progress-fill" style="width: {{ summary.budget_percentage }}%;"></div>
-        </div>
-    {% else %}
-        <div class="sub">{% trans "No budgets set" %}. <a href="{% url 'budgets' %}">{% trans "Set a monthly limit" %}</a></div>
-    {% endif %}
-</div>
-
-{% if summary.categories %}
-<div class="card">
-    <h2 class="card-title">{% trans "By category" %}</h2>
-    {% for row in summary.categories %}
-    <div class="category-row">
-        <div>{{ row.label }}</div>
-        {% if row.limit %}
-            <div class="progress-track{% if row.over %} over{% endif %}" role="img" aria-label="{% blocktrans with percentage=row.percentage category=row.label %}{{ percentage }}% of the {{ category }} budget spent{% endblocktrans %}">
-                <div class="progress-fill" style="width: {{ row.percentage }}%;"></div>
-            </div>
-            <div class="category-status{% if row.over %} negative{% endif %}">
-                {% if row.over %}{% blocktrans with amount=row.over|money %}Over by {{ amount }}{% endblocktrans %}{% else %}{% blocktrans with amount=row.left|money %}{{ amount }} left{% endblocktrans %}{% endif %}
-            </div>
-        {% else %}
-            <div class="no-bar"></div>
-            <div class="category-status">{% trans "No budget" %}</div>
-        {% endif %}
-        <div class="category-spent num">{{ row.spent|floatformat:"2g" }}</div>
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
-
-<div class="card">
-    <h2 class="card-title">{% blocktrans with month=summary.month|date:"F" %}Expenses in {{ month }}{% endblocktrans %}</h2>
-    {% if summary.expenses %}
-        <table class="ledger">
-            <thead>
-                <tr><th>{% trans "Date" %}</th><th class="goal">{% trans "Category" %}</th><th class="type">{% trans "Note" %}</th><th class="amount">{% trans "Amount" %} ({% rial %})</th><th class="row-edit"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr>
-            </thead>
-            <tbody>
-                {% for expense in summary.expenses %}
-                <tr>
-                    <td class="date">{{ expense.spent_on|date:"j M" }}<span class="ledger-sub">{{ expense.get_category_display }}{% if expense.note %} · <bdi>{{ expense.note }}</bdi>{% endif %}{% if expense.withdrawal %} · {% blocktrans with goal=expense.withdrawal.savings_goal.name %}from <bdi>{{ goal }}</bdi>{% endblocktrans %}{% endif %}</span></td>
-                    <td class="goal">{{ expense.get_category_display }}</td>
-                    <td class="type"><bdi>{{ expense.note }}</bdi>{% if expense.withdrawal %}<span class="meta from-goal">{% trans "From" %} <a href="{% url 'goal_details' expense.withdrawal.savings_goal_id %}"><bdi>{{ expense.withdrawal.savings_goal.name }}</bdi></a></span>{% endif %}</td>
-                    <td class="amount num">{{ expense.amount|floatformat:"2g" }}</td>
-                    <td class="row-edit"><a href="{% url 'edit_expense' expense.id %}" aria-label="{% blocktrans with category=expense.get_category_display amount=expense.amount date=expense.spent_on|date:'j M' %}Edit {{ category }} expense of {{ amount }} Omani rials on {{ date }}{% endblocktrans %}">{% trans "Edit" %}</a></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <div class="empty-state">{% blocktrans with month=summary.month|date:"F" %}No expenses in {{ month }}.{% endblocktrans %} <a href="{% url 'add_expense' %}">{% trans "Add expense" %}</a></div>
-    {% endif %}
-</div>
+        {% endif %}{% endfor %}
+    {% else %}<p class="muted">{% trans "No budgets set" %}</p>{% endif %}
+</section>
+{{ chart_data|json_script:"expense-data" }}
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'registration/js/charts.js' %}"></script>
+<script src="{% static 'expenses/expenses.js' %}"></script>{% endblock %}

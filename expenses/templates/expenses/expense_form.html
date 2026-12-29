@@ -1,31 +1,19 @@
 {% extends 'base.html' %}
 {% load i18n %}
-{% load currency %}
 
 {% block title %}{% if expense %}{% trans "Edit expense" %}{% else %}{% trans "Add expense" %}{% endif %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<section class="card sheet">
     <h1>{% if expense %}{% trans "Edit expense" %}{% else %}{% trans "Add expense" %}{% endif %}</h1>
-    {% if expense %}
-        <p>{% blocktrans with category=expense.get_category_display amount=expense.amount|money date=expense.spent_on|date:"j M Y" %}{{ category }}, {{ amount }} on {{ date }}{% endblocktrans %}</p>
-    {% else %}
-        <p>{% trans "If you paid from savings, choose the goal and the money comes out of it too" %}</p>
-    {% endif %}
-</div>
-
-<div class="card">
     <form method="post">
         {% csrf_token %}
         {% include '_form_fields.html' %}
-        <button type="submit" class="btn">{% if expense %}{% trans "Save changes" %}{% else %}{% trans "Save expense" %}{% endif %}</button>
-        <a href="{% if back_url %}{{ back_url }}{% else %}{% url 'expenses' %}{% endif %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-block">{% if expense %}{% trans "Save changes" %}{% else %}{% trans "Save" %}{% endif %}</button>
+        <div class="form-links">
+            <a href="{% if back_url %}{{ back_url }}{% else %}{% url 'expenses' %}{% endif %}" class="link" data-close>{% trans "Cancel" %}</a>
+            {% if expense %}<a href="{% url 'delete_expense' expense.id %}" class="link danger">{% trans "Delete expense" %}</a>{% endif %}
+        </div>
     </form>
-</div>
-
-{% if expense %}
-<div class="page-actions">
-    <a href="{% url 'delete_expense' expense.id %}" class="btn btn-danger">{% trans "Delete expense" %}</a>
-</div>
-{% endif %}
+</section>
 {% endblock %}

@@ -4,17 +4,14 @@
 {% block title %}{% trans "Budgets" %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<section class="card sheet">
     <h1>{% trans "Monthly budgets" %}</h1>
-    <p>{% trans "A limit for each category that applies every month. Leave a field empty for no limit" %}</p>
-</div>
-
-<div class="card">
+    <p class="muted">{% trans "A limit for each category that applies every month. Leave a field empty for no limit" %}</p>
     <form method="post">
         {% csrf_token %}
         {% include '_form_fields.html' %}
-        <button type="submit" class="btn">{% trans "Save budgets" %}</button>
-        <a href="{% url 'expenses' %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-block">{% trans "Save budgets" %}</button>
+        <div class="form-links"><a href="{% url 'expenses' %}" class="link" data-close>{% trans "Cancel" %}</a></div>
     </form>
-</div>
+</section>
 {% endblock %}

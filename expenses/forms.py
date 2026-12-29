@@ -23,12 +23,13 @@ class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
         fields = ['amount', 'category', 'spent_on', 'note']
-        labels = {'spent_on': _('Date'), 'note': _('Note (optional)')}
+        labels = {'spent_on': _('Date'), 'note': _('Name (optional)')}
         widgets = {'spent_on': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.instance.user = user
+        self.order_fields(['amount', 'note', 'category', 'spent_on', 'goal'])
         self.fields['spent_on'].widget.attrs['max'] = timezone.localdate().isoformat()
         goal_field = self.fields['goal']
         # A completed goal with nothing left in it can't pay for anything, unless it already paid for this expense

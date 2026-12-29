@@ -1,27 +1,25 @@
 {% extends 'base.html' %}
 {% load i18n %}
-{% load currency %}
+{% load l10n %}
 
 {% block title %}{% if payment %}{% trans "Edit payment" %}{% else %}{% trans "Record payment" %}{% endif %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<section class="card sheet">
     <h1>{% if payment %}{% trans "Edit payment" %}{% else %}{% trans "Record payment" %}{% endif %}</h1>
-    <p><bdi>{{ debt.lender }}</bdi> · {% blocktrans with left=debt.left|money total=debt.amount|money %}{{ left }} left of {{ total }}{% endblocktrans %}</p>
-</div>
-
-<div class="card">
-    <form method="post">
+    {% if open_debts|length > 1 %}
+    <div class="field"><label for="switch-debt">{% trans "Debt" %}</label>
+        <select id="switch-debt" data-switch>{% for other in open_debts %}<option value="{% url 'add_payment' other.id %}"{% if other.id == debt.id %} selected{% endif %}>{{ other.lender }}</option>{% endfor %}</select></div>
+    {% else %}<p class="muted"><bdi>{{ debt.lender }}</bdi></p>{% endif %}
+    <form method="post" data-payment-form data-total="{{ debt.amount|floatformat:'2u' }}" data-paid="{{ debt.paid_amount|floatformat:'2u' }}" data-this="{{ payment.amount|default:0|floatformat:'2u' }}"{% if debt.plan %} data-due="{{ debt.plan.due|floatformat:'2u' }}" data-monthly="{{ debt.plan.exact|unlocalize }}"{% endif %}>
         {% csrf_token %}
         {% include '_form_fields.html' %}
-        <button type="submit" class="btn">{% if payment %}{% trans "Save changes" %}{% else %}{% trans "Save payment" %}{% endif %}</button>
-        <a href="{% url 'debt_details' debt.id %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+        <p class="note secret" data-preview aria-live="polite" hidden></p>
+        <button type="submit" class="btn btn-block">{% if payment %}{% trans "Save changes" %}{% else %}{% trans "Save" %}{% endif %}</button>
+        <div class="form-links">
+            <a href="{% url 'debt_details' debt.id %}" class="link" data-close>{% trans "Cancel" %}</a>
+            {% if payment %}<a href="{% url 'delete_payment' payment.id %}" class="link danger">{% trans "Delete payment" %}</a>{% endif %}
+        </div>
     </form>
-</div>
-
-{% if payment %}
-<div class="page-actions">
-    <a href="{% url 'delete_payment' payment.id %}" class="btn btn-danger">{% trans "Delete payment" %}</a>
-</div>
-{% endif %}
+</section>
 {% endblock %}

@@ -10,9 +10,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from registration.icons import CATEGORY_COLORS, ICONS
+
 from .forms import BudgetForm, ExpenseForm
-from .models import Expense
-from .summary import month_summary
+from .models import CATEGORY_CHOICES, Expense
+from .summary import expense_rows, month_summary
 
 
 def _month_url(day):
@@ -37,7 +39,25 @@ def month(request):
         'summary': month_summary(request.user, shown),
         'previous_month': (shown - timedelta(days=1)).replace(day=1),
         'next_month': (shown + timedelta(days=32)).replace(day=1) if shown < this_month else None,
+        'chart_data': chart_data(request.user, shown),
     })
+
+
+def chart_data(user, shown=None):
+    """Everything the browser needs to draw charts, filter the list and build the pivot table."""
+    return {
+        'today': timezone.localdate().isoformat(),
+        'month': shown.isoformat() if shown else None,
+        'expenses': expense_rows(user),
+        'categories': [{'key': key, 'label': str(label), 'icon': ICONS[key], 'color': CATEGORY_COLORS[key]}
+                       for key, label in CATEGORY_CHOICES],
+        'edit_url': reverse('edit_expense', args=[0]),
+    }
+
+
+@login_required(login_url='login')
+def insights(request):
+    return render(request, 'expenses/insights.html', {'chart_data': chart_data(request.user)})
 
 
 def _saved_message(user, expense):

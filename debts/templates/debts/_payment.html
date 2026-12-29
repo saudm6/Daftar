@@ -1,0 +1,4 @@
+{% load i18n %}{% load currency %}
+<a class="item payment" href="{% url 'edit_payment' payment.id %}" data-modal aria-label="{% blocktrans with amount=payment.amount date=payment.paid_on|date:'j M Y' %}Edit payment of {{ amount }} Omani rials on {{ date }}{% endblocktrans %}">
+    <span class="item-main">{{ payment.paid_on|date:"j M Y" }}{% if payment.expense %}<small>{% trans "Counted as an expense" %}</small>{% endif %}</span><strong class="secret">{{ payment.amount|money }}</strong><span>{% trans "Edit" %}</span>
+</a>

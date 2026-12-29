@@ -1,120 +1,79 @@
 {% extends 'base.html' %}
 {% load i18n %}
+{% load l10n %}
 {% load currency %}
+{% load ui %}
+{% load static %}
 
-{% block title %}{% trans "Home" %} · {% trans "Daftar" %}{% endblock %}
+{% block title %}{% trans "Overview" %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-{% if not has_goals %}
-    <div class="welcome">
-        <h1>{% trans "Set a savings goal in rial and fill it one deposit at a time" %}</h1>
-        <p>{% trans "Log deposits and withdrawals and see how far each goal has to go" %}</p>
-        <a href="{% url 'manage_savings_goal' %}" class="btn">{% trans "Create savings goal" %}</a>
+<div class="page-head">
+    <h1>{% trans "Overview" %}</h1>
+    <div class="actions">
+        {% if owing.open %}<a href="{% url 'record_payment' %}" class="btn btn-secondary" data-modal>{% trans "Record payment" %}</a>{% endif %}
+        <a href="{% url 'add_expense' %}" class="btn btn-secondary" data-modal>{% icon 'add' %}{% trans "Add expense" %}</a>
     </div>
-    {% include '_spending_card.html' %}
-    {% if owing %}{% include '_debt_card.html' %}{% endif %}
-{% else %}
-    <div class="page-header dashboard-header">
-        <div><h1>{% trans "Dashboard" %}</h1>{% now "j F Y" as today %}<p>{% blocktrans %}As of {{ today }}{% endblocktrans %}</p></div>
-        <div class="page-actions">
-            <a href="{% url 'add_expense' %}" class="btn">{% trans "Add expense" %}</a>
-            <a href="{% url 'contribute' %}" class="btn btn-secondary">{% trans "Add a transaction" %}</a>
-        </div>
+</div>
+
+{% if is_new %}
+<section class="card welcome">
+    <h2>{% trans "Welcome to Daftar" %}</h2>
+    <p>{% trans "Add an expense, a debt or a savings goal and it shows up here" %}</p>
+    <div class="actions">
+        <a href="{% url 'add_expense' %}" class="btn" data-modal>{% trans "Add expense" %}</a>
+        <a href="{% url 'add_debt' %}" class="btn btn-secondary" data-modal>{% trans "Add debt" %}</a>
+        <a href="{% url 'manage_savings_goal' %}?new=1" class="btn btn-secondary" data-modal>{% trans "New goal" %}</a>
     </div>
-
-    <div class="dashboard-row{% if not owing %} two{% endif %}">
-        <div class="cover">
-            <div class="label">{% trans "Total saved" %}</div>
-            <div class="figure num"><bdi dir="ltr"><span class="unit">{% rial %}</span>{{ total_saved|floatformat:"2g" }}</bdi></div>
-            <div class="sub">{% blocktrans count count=goal_count with percentage=overall_percentage target=total_target|money %}{{ percentage }}% funded of {{ target }} across {{ count }} open goal{% plural %}{{ percentage }}% funded of {{ target }} across {{ count }} open goals{% endblocktrans %}</div>
-            <div class="progress-track" role="img" aria-label="{% blocktrans with percentage=overall_percentage %}Overall progress {{ percentage }}%{% endblocktrans %}">
-                <div class="progress-fill" style="width: {{ overall_percentage }}%;"></div>
-            </div>
-            <div class="scale num" aria-hidden="true"><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-        </div>
-
-        {% include '_spending_card.html' %}
-
-{% if owing %}        {% include '_debt_card.html' %}
-{% endif %}    </div>
-
-    <div class="card">
-        <h2 class="card-title">{% trans "Saved each month" %}</h2>
-        {% if monthly_target %}
-        {% with month=latest.month|date:"F" deposited=latest.deposited|money target=monthly_target|money %}
-        {% if monthly_target_left %}
-        <div class="label negative">{% blocktrans %}Below target in {{ month }}{% endblocktrans %}</div>
-        <div class="figure num negative"><bdi dir="ltr"><span class="unit negative">{% rial %}</span>{{ monthly_target_left|floatformat:"2g" }}</bdi><span class="unit unit-after negative">{% trans "short" %}</span></div>
-        <p class="sub">{% blocktrans %}{{ deposited }} deposited of the {{ target }} monthly target{% endblocktrans %}</p>
-        {% else %}<p class="sub">{% blocktrans %}{{ month }}: {{ deposited }} deposited, monthly target of {{ target }} reached{% endblocktrans %}</p>{% endif %}
-        {% endwith %}
-        <div class="progress-track{% if monthly_target_left %} short{% endif %}" role="img" aria-label="{% blocktrans with percentage=monthly_target_percentage %}{{ percentage }}% of the monthly target deposited{% endblocktrans %}">
-            <div class="progress-fill" style="width: {{ monthly_target_percentage }}%;"></div>
-        </div>
-        {% else %}
-        <p class="sub"><a href="{% url 'preferences' %}">{% trans "Set a monthly saving target" %}</a></p>
-        {% endif %}
-        {% with month=latest.month|date:"F" last=previous.month|date:"F" amount=net_change|money %}
-        <p class="sub{% if net_change < 0 %} negative{% elif net_change > 0 %} positive{% endif %}">{% if net_change > 0 %}{% blocktrans %}{{ month }}: {{ amount }} more than {{ last }}{% endblocktrans %}{% elif net_change < 0 %}{% blocktrans with amount=net_change|cut:"-"|money %}{{ month }}: {{ amount }} less than {{ last }}{% endblocktrans %}{% else %}{% blocktrans %}{{ month }}: the same as {{ last }}{% endblocktrans %}{% endif %}</p>
-        {% if salary_day > 1 %}<p class="sub">{% blocktrans %}Each month runs from payday on day {{ salary_day }}, so money moved before payday counts toward the month before{% endblocktrans %}</p>{% endif %}
-        {% endwith %}
-        <div class="ledger-scroll" tabindex="0" role="region" aria-label="{% trans 'Saved each month' %}">
-        <table class="ledger">
-            <thead>
-                <tr><th>{% trans "Month" %}</th><th class="amount">{% trans "Deposit" %} ({% rial %})</th><th class="amount">{% trans "Withdrawal" %} ({% rial %})</th><th class="amount">{% trans "Net saved" %} ({% rial %})</th></tr>
-            </thead>
-            <tbody>
-                {% for row in monthly %}
-                <tr>
-                    <td class="date">{{ row.month|date:"F Y" }}</td>
-                    <td class="amount num"><bdi dir="ltr">{{ row.deposited|floatformat:"2g" }}</bdi></td>
-                    <td class="amount num"><bdi dir="ltr">{{ row.withdrawn|floatformat:"2g" }}</bdi></td>
-                    <td class="amount num {% if row.net < 0 %}negative{% elif row.net > 0 %}positive{% endif %}"><bdi dir="ltr">{% if row.net < 0 %}−{% endif %}{{ row.net|floatformat:"2g"|cut:"-" }}</bdi></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        </div>
-    </div>
-
-    <div class="dashboard-lower">
-    <div class="card">
-        <h2 class="card-title">{% trans "Progress by goal" %}</h2>
-        {% for gp in goal_progress %}
-        <div class="mini-row">
-            <a class="mini-name" href="{% url 'goal_details' gp.goal.id %}">{{ gp.goal.name }}</a>
-            <div class="progress-track" role="img" aria-label="{% blocktrans with percentage=gp.percentage name=gp.goal.name %}{{ percentage }}% of {{ name }} saved{% endblocktrans %}">
-                <div class="progress-fill" style="width: {{ gp.percentage }}%;"></div>
-            </div>
-            <div class="mini-left">{% if gp.goal.completed_on %}{% trans "Completed" %}{% elif gp.percentage >= 100 %}{% trans "Funded" %}{% else %}{% blocktrans with amount=gp.remaining|floatformat:"2g" %}<span class="num">{{ amount }}</span> to go{% endblocktrans %}{% endif %}</div>
-            <div class="mini-pct num">{{ gp.percentage }}%</div>
-        </div>
-        {% endfor %}
-    </div>
-
-        <div class="card">
-            <div class="label">{% trans "Nearest target date" %}</div>
-            {% if upcoming_goal %}
-                <div class="upcoming-name"><bdi>{{ upcoming_goal.goal.name }}</bdi></div>
-                <div class="sub">{{ upcoming_goal.goal.target_date|date:"j M Y" }}</div>
-                {% if upcoming_goal.days_left >= 0 %}
-                    <div class="figure num">{{ upcoming_goal.days_left }}<span class="unit unit-after">{% blocktrans count count=upcoming_goal.days_left %}day left{% plural %}days left{% endblocktrans %}</span></div>
-                {% else %}
-                    <div class="figure num negative">{{ upcoming_goal.days_overdue }}<span class="unit unit-after negative">{% blocktrans count count=upcoming_goal.days_overdue %}day overdue{% plural %}days overdue{% endblocktrans %}</span></div>
-                    <a href="{% url 'manage_savings_goal' upcoming_goal.goal.id %}">{% trans "Move date" %}</a>
-                {% endif %}
-                {% for late in also_overdue %}
-                    <p class="overdue-note">{% blocktrans count count=late.days_overdue with name=late.goal.name %}<bdi>{{ name }}</bdi> is <span class="negative">{{ count }} day overdue</span>.{% plural %}<bdi>{{ name }}</bdi> is <span class="negative">{{ count }} days overdue</span>.{% endblocktrans %} <a href="{% url 'manage_savings_goal' late.goal.id %}" aria-label="{% blocktrans with name=late.goal.name %}Move date of {{ name }}{% endblocktrans %}">{% trans "Move date" %}</a></p>
-                {% endfor %}
-            {% else %}
-                <div class="upcoming-name">{% trans "All funded" %}</div>
-                <div class="sub">{% trans "Every goal has reached its target" %}</div>
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="page-actions">
-        <a href="{% url 'manage_savings_goal' %}" class="btn btn-secondary">{% trans "Manage goals" %}</a>
-    </div>
+</section>
 {% endif %}
+
+{% if owing.open %}
+<div class="debt-cards">
+    {% for debt in owing.open %}
+    <a class="card debt-card" href="{% url 'debt_details' debt.id %}">
+        <span class="between"><span class="debt-name">{% icon debt.symbol %}<b><bdi>{{ debt.lender }}</bdi></b></span>{% include 'debts/_ring.html' %}</span>
+        <span class="between owed"><span class="figure secret">{{ debt.left|card_money }} <span class="unit">{% trans "left" context "amount left to pay" %}</span></span>{% include 'debts/_badge.html' with on_card=True %}</span>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid">
+    <section class="card">
+        <div class="between heading"><h2>{% trans "Spending" %}</h2>
+            <div class="segment" data-trend-switch>
+                <button type="button" aria-pressed="true">{% trans "Month" %}</button><button type="button" aria-pressed="false">{% trans "Year" %}</button>
+            </div>
+        </div>
+        <div class="figure">{{ spending.total|money }}</div>
+        {% if trend.change is not None %}
+        <p class="muted">{% with month=trend.last_month|date:"F" %}<strong class="positive"><bdi dir="ltr">{% if trend.change > 0 %}↑ {% elif trend.change < 0 %}↓ {% endif %}{{ trend.change|floatformat:1|cut:"-" }}%</bdi></strong> {% blocktrans %}vs the same days in {{ month }}{% endblocktrans %}{% endwith %}</p>
+        {% endif %}
+        {% if spending.budget %}
+        <p class="muted">{% if spending.budget_over %}<span class="negative">{% blocktrans with amount=spending.budget_over|money %}Over budget by {{ amount }}{% endblocktrans %}</span>{% else %}{% blocktrans with amount=spending.budget_left|money %}{{ amount }} of budget left{% endblocktrans %}{% endif %}</p>
+        {% endif %}
+        <div id="trend"></div>
+        <div class="between">
+            <div class="legend"><span><i class="dot"></i><span data-trend-now>{{ spending.month|date:"F" }}</span></span><span data-trend-before><i class="dot before"></i>{{ trend.last_month|date:"F" }}</span></div>
+            <a class="link" href="{% url 'insights' %}">{% trans "Insights" %}{% icon 'go' %}</a>
+        </div>
+        {% if spending.total %}
+        <div class="split">
+            <h3>{% blocktrans with month=spending.month|date:"F" %}{{ month }} by category{% endblocktrans %}</h3>
+            <div class="split-bar" aria-hidden="true">{% for row in spending.categories %}{% if row.spent %}<i style="flex: {{ row.spent|unlocalize }}; background: {{ row.category|category_color }}"></i>{% endif %}{% endfor %}</div>
+            <div class="split-key">{% for row in spending.categories %}{% if row.spent %}<a href="{% url 'expenses' %}?month={{ spending.month|date:'Y-m' }}&amp;category={{ row.category }}"><i class="dot" style="background: {{ row.category|category_color }}"></i><span>{{ row.label }}</span><b>{{ row.spent|floatformat:"2g" }}</b></a>{% endif %}{% endfor %}</div>
+        </div>
+        {% endif %}
+    </section>
+    <section class="card">
+        <div class="between heading"><h2>{% trans "Recent expenses" %}</h2><a class="link" href="{% url 'expenses' %}">{% trans "View all" %}{% icon 'go' %}</a></div>
+        {% for expense in spending.expenses|slice:":8" %}{% include 'expenses/_item.html' %}{% empty %}
+        <p class="muted">{% trans "Nothing recorded this month yet." %}</p>{% endfor %}
+    </section>
+</div>
+{{ trend.chart|json_script:"trend-data" }}
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'registration/js/charts.js' %}"></script>
+<script src="{% static 'registration/js/overview.js' %}"></script>{% endblock %}
