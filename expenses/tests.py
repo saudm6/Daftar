@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -173,7 +173,7 @@ class CompletedGoalTests(ExpenseTestCase):
         self.assertEqual(goal.completed_on, self.today)
         self.assertEqual(goal.percentage_of_target(goal.get_total_contributed()), 100)
 
-        home = self.client.get(reverse('home')).context
+        home = self.client.get(reverse('manage_savings_goal')).context
         self.assertEqual(home['total_saved'], 200)  # the money really left
         self.assertEqual((home['overall_percentage'], home['goal_count']), (10, 1))  # only the open goal
         self.assertEqual(home['upcoming_goal']['goal'], other)
@@ -239,3 +239,26 @@ class CompletedGoalTests(ExpenseTestCase):
         self.assertEqual(self.client.post(url).status_code, 302)
         goal.refresh_from_db()
         self.assertIsNone(goal.completed_on)
+
+
+class ChartDataTests(ExpenseTestCase):
+    def test_charts_carry_only_the_users_own_expenses(self):
+        other = User.objects.create_user('other', 'other@example.com', 'pw')
+        Expense.objects.create(user=other, amount=99, category='food', note='Secret')
+        mine = Expense.objects.create(user=self.user, amount=Decimal('12.50'), category='food', note='</script><b>')
+        for name in ('expenses', 'insights'):
+            response = self.client.get(reverse(name))
+            rows = response.context['chart_data']['expenses']
+            self.assertEqual([(r['id'], r['value']) for r in rows], [(mine.id, 12.5)])
+            self.assertNotContains(response, 'Secret')
+            self.assertNotContains(response, '</script><b>')
+
+    def test_trend_compares_the_same_days_of_both_months(self):
+        from .summary import recent_trend
+        for day, amount in ((date(2026, 3, 1), 30), (date(2026, 3, 31), 500), (date(2026, 4, 2), 60), (date(2025, 4, 30), 7)):
+            Expense.objects.create(user=self.user, amount=amount, category='food', spent_on=day)
+        trend = recent_trend(self.user, date(2026, 4, 3))
+        self.assertEqual(trend['change'], 100)
+        self.assertEqual((trend['chart']['current'], trend['chart']['previous']), ([0, 60, 60], [30, 30, 30]))
+        self.assertEqual([m['total'] for m in trend['chart']['year'][-2:]], [530, 60])
+        self.assertEqual(sum(m['total'] for m in trend['chart']['year']), 590)

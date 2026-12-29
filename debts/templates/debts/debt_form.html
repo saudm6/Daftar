@@ -1,20 +1,42 @@
 {% extends 'base.html' %}
 {% load i18n %}
+{% load ui %}
 
 {% block title %}{% if debt %}{% trans "Edit debt" %}{% else %}{% trans "Add debt" %}{% endif %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<section class="card sheet">
     <h1>{% if debt %}{% trans "Edit debt" %}{% else %}{% trans "Add debt" %}{% endif %}</h1>
-    <p>{% trans "Enter the whole sum you have to pay back. No interest is added" %}</p>
-</div>
-
-<div class="card">
-    <form method="post">
+    <form method="post" data-debt-form data-paid="{{ debt.paid|default:0|floatformat:'2u' }}">
         {% csrf_token %}
-        {% include '_form_fields.html' %}
-        <button type="submit" class="btn">{% if debt %}{% trans "Save changes" %}{% else %}{% trans "Save debt" %}{% endif %}</button>
-        <a href="{% if debt %}{% url 'debt_details' debt.id %}{% else %}{% url 'debts' %}{% endif %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+        {{ form.non_field_errors }}
+        <div class="form-grid">
+            {% include '_field.html' with field=form.lender %}
+            {% include '_field.html' with field=form.kind %}
+            <fieldset class="icons"><legend>{% trans "Icon" %}</legend><div>
+                {% for choice in form.icon %}<label title="{{ choice.choice_label }}">{{ choice.tag }}{% icon choice.data.value %}<span class="visually-hidden">{{ choice.choice_label }}</span></label>{% endfor %}
+            </div></fieldset>
+            <div class="pair">
+                {% include '_field.html' with field=form.amount %}
+                {% include '_field.html' with field=form.monthly_payment %}
+                {% include '_field.html' with field=form.first_payment_on %}
+                {% if form.already_paid %}{% include '_field.html' with field=form.already_paid %}{% endif %}
+            </div>
+            <details class="extra"{% if form.borrowed_on.errors or form.due_date.errors or form.note.errors %} open{% endif %}>
+                <summary>{% trans "More details" %}</summary>
+                <div class="pair">
+                    {% include '_field.html' with field=form.borrowed_on %}
+                    {% include '_field.html' with field=form.due_date %}
+                </div>
+                {% include '_field.html' with field=form.note %}
+            </details>
+        </div>
+        <p class="note" data-preview aria-live="polite" hidden></p>
+        <button type="submit" class="btn btn-block">{% if debt %}{% trans "Save changes" %}{% else %}{% trans "Save" %}{% endif %}</button>
+        <div class="form-links">
+            <a href="{% if debt %}{% url 'debt_details' debt.id %}{% else %}{% url 'debts' %}{% endif %}" class="link" data-close>{% trans "Cancel" %}</a>
+            {% if debt %}<a href="{% url 'delete_debt' debt.id %}" class="link danger">{% trans "Delete debt" %}</a>{% endif %}
+        </div>
     </form>
-</div>
+</section>
 {% endblock %}

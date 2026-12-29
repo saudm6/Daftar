@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -9,6 +9,8 @@ from django.utils import timezone
 from expenses.models import Expense
 
 from .models import Debt, Payment
+from .plan import Plan
+from .summary import timeline, with_balance
 
 
 class DebtTestCase(TestCase):
@@ -144,3 +146,105 @@ class DashboardTests(DebtTestCase):
         owing = self.client.get(reverse('home')).context['owing']
         self.assertEqual(owing['owed'], Decimal('260'))
         self.assertEqual([(d.lender, d.days_overdue) for d in owing['overdue']], [('Late lender', 3)])
+
+
+class PlanTests(TestCase):
+    """The schedule alone, on fixed days, without saving anything."""
+
+    def plan(self, paid=0, today=date(2026, 12, 29), **debt):
+        return Plan.of(Debt(**{'amount': Decimal(12000), 'monthly_payment': Decimal(1000), 'borrowed_on': date(2026, 6, 1),
+                               'first_payment_on': date(2026, 7, 1), **debt}), Decimal(paid), today)
+
+    def test_behind_on_target_and_ahead(self):
+        for paid, status, difference, left, finish in [
+            (5500, 'behind', 500, 7, date(2027, 7, 1)),
+            (6000, 'on-target', 0, 6, date(2027, 6, 1)),
+            (6750, 'ahead', 750, 6, date(2027, 6, 1)),
+            (7000, 'ahead', 1000, 5, date(2027, 5, 1)),
+        ]:
+            plan = self.plan(paid)
+            self.assertEqual((plan.status, plan.difference, plan.payments_left, plan.finish), (status, difference, left, finish))
+
+    def test_a_payment_counts_as_due_on_its_day_not_before(self):
+        due = lambda *day: self.plan(first_payment_on=date(2026, 1, 31), today=date(*day)).due
+        self.assertEqual(due(2026, 1, 30), 0)
+        self.assertEqual(due(2026, 1, 31), 1000)
+        self.assertEqual(due(2026, 2, 27), 1000)
+        self.assertEqual(due(2026, 2, 28), 2000)  # the last day of a shorter month
+        self.assertEqual(due(2040, 1, 1), 12000)
+
+    def test_a_due_date_alone_is_split_into_equal_months(self):
+        plan = self.plan(100, date(2026, 3, 15), amount=Decimal(1000), monthly_payment=None, first_payment_on=None,
+                         borrowed_on=date(2026, 1, 15), due_date=date(2026, 4, 15))
+        self.assertEqual((plan.term, plan.monthly, plan.due), (3, Decimal('333.33'), Decimal('666.67')))
+        self.assertEqual([row['amount'] for row in plan.schedule(2026)], [Decimal('333.33'), Decimal('333.34'), Decimal('333.33')])
+        self.assertEqual(plan.finish, date(2026, 6, 15))
+        self.assertEqual(plan.payments_left, 3)
+        self.assertIsNone(self.plan(monthly_payment=None))
+
+    def test_the_schedule_adds_up_and_the_last_payment_is_what_remains(self):
+        plan = self.plan(1200, amount=Decimal(2500))
+        rows = plan.schedule(2026)
+        self.assertEqual([(r['amount'], r['paid'], r['status']) for r in rows],
+                         [(1000, 1000, 'paid'), (1000, 200, 'due'), (500, 0, 'due')])
+
+    def test_absurd_terms_have_no_schedule(self):
+        self.assertIsNone(self.plan(monthly_payment=Decimal('0.01')))
+        self.assertIsNone(self.plan(monthly_payment=None, due_date=date(9999, 1, 1)))
+
+
+class DebtPageTests(DebtTestCase):
+    def add(self, **changes):
+        return self.client.post(reverse('add_debt'), {
+            'lender': 'Car', 'kind': 'car', 'icon': 'car', 'amount': '1200', 'monthly_payment': '100',
+            'first_payment_on': '', 'borrowed_on': self.today, 'due_date': '', 'note': '', **changes})
+
+    def test_the_icon_follows_the_kind_until_one_is_chosen(self):
+        self.add()
+        debt = Debt.objects.get()
+        self.assertEqual((debt.icon, debt.symbol), ('', 'car'))
+        self.add(lender='Jet ski', icon='boat')
+        self.assertEqual(Debt.objects.get(lender='Jet ski').symbol, 'boat')
+
+    def test_a_new_debt_starts_next_month_and_can_be_part_paid(self):
+        self.add(already_paid='300')
+        debt = with_balance(Debt.objects.get())
+        self.assertGreater(debt.first_payment_on, self.today)
+        self.assertEqual((debt.paid_amount, debt.plan.status, debt.plan.payments_left), (300, 'ahead', 9))
+
+    def test_impossible_plans_are_rejected(self):
+        self.add(monthly_payment='1300')
+        self.add(already_paid='1300')
+        self.add(amount='9000', monthly_payment='1')
+        self.add(first_payment_on=self.today - timedelta(days=1))
+        self.assertFalse(Debt.objects.exists())
+
+    def test_overview_payment_goes_to_the_debt_that_is_behind(self):
+        self.assertRedirects(self.client.get(reverse('record_payment')), reverse('debts'))
+        self.debt(100, 'Soon', days_due=5)
+        behind = Debt.objects.create(user=self.user, lender='Behind', amount=900, monthly_payment=100, first_payment_on=self.today)
+        response = self.client.get(reverse('record_payment'), follow=True)
+        self.assertRedirects(response, reverse('add_payment', args=[behind.id]))
+        self.assertEqual(response.context['form']['amount'].value(), 100)
+        overdue = self.debt(300, 'Overdue', days_due=-28)  # comes before one that is only behind
+        response = self.client.get(reverse('record_payment'), follow=True)
+        self.assertRedirects(response, reverse('add_payment', args=[overdue.id]))
+        self.assertEqual(response.context['form']['amount'].value(), 300)
+
+    def test_debts_with_and_without_a_plan_share_the_page(self):
+        plain, late = self.debt(50, 'Plain'), self.debt(80, 'Late', days_due=-400)
+        settled = self.debt(10, 'Settled')
+        self.pay(settled, '10')
+        for debt in (plain, late, settled):
+            for year in ('', '?year=1', '?year=99999', '?year=x'):
+                response = self.client.get(reverse('debt_details', args=[debt.id]) + year)
+                self.assertEqual(response.context['debt'], debt)
+        self.assertIsNone(with_balance(late).plan)  # overdue, so there are no equal months left to plan
+
+    def test_the_timeline_holds_every_debt_and_today(self):
+        plain, future = self.debt(50, 'Plain'), self.debt(80, 'Soon', days_due=300)
+        future.monthly_payment, future.first_payment_on = 10, self.today + timedelta(days=150)
+        line = timeline([with_balance(plain), with_balance(future)], self.today)
+        self.assertNotIn('width', line['lanes'][0])
+        lane = line['lanes'][1]
+        self.assertTrue(0 <= line['now'] <= lane['left'] <= lane['left'] + lane['width'] <= 100.1, line)

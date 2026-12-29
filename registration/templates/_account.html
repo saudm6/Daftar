@@ -1,0 +1,13 @@
+{% load i18n %}
+<details class="menu account">
+    <summary aria-label="{% trans 'Account' %}">{{ user.username|slice:":2"|upper }}</summary>
+    <div>
+        <a href="{% url 'contribute' %}">{% trans "Transactions" %}</a>
+        <a href="{% url 'manage_wishlist' %}">{% trans "Wishlist" %}</a>
+        <a href="{% url 'budgets' %}">{% trans "Budgets" %}</a>
+        <a href="{% url 'preferences' %}">{% trans "Settings" %}</a>
+        <button type="button" data-hide-debts>{% trans "Hide debt amounts" %}</button>
+        {% include '_language.html' %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% trans "Log out" %}</button></form>
+    </div>
+</details>

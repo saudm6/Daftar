@@ -7,7 +7,8 @@ from django.utils.translation import gettext_lazy as _
 from expenses.models import Expense
 from registration.forms import money_field
 
-from .models import Debt, Payment
+from .models import ICON_CHOICES, KIND_ICONS, Debt, Payment
+from .plan import MAX_TERM, add_months
 
 
 def date_input():
@@ -21,19 +22,30 @@ def not_in_future(value):
 
 
 class DebtForm(forms.ModelForm):
-    amount = money_field(_('Amount to pay back (OMR)'))
+    icon = forms.ChoiceField(choices=ICON_CHOICES, required=False, label=_('Icon'), widget=forms.RadioSelect)
+    amount = money_field(_('Total to pay (OMR)'))
+    monthly_payment = money_field(_('Each month (OMR)'), required=False)
+    already_paid = money_field(_('Already paid (OMR)'), required=False)
 
     class Meta:
         model = Debt
-        fields = ['lender', 'amount', 'borrowed_on', 'due_date', 'note']
-        labels = {'lender': _('Who you owe'), 'borrowed_on': _('Date borrowed'),
+        fields = ['lender', 'kind', 'icon', 'amount', 'monthly_payment', 'first_payment_on',
+                  'borrowed_on', 'due_date', 'note']
+        labels = {'lender': _('Name'), 'kind': _('Type'), 'first_payment_on': _('First payment'), 'borrowed_on': _('Date borrowed'),
                   'due_date': _('Due date (optional)'), 'note': _('Note (optional)')}
-        widgets = {'borrowed_on': date_input(), 'due_date': date_input()}
+        widgets = {'first_payment_on': date_input(), 'borrowed_on': date_input(), 'due_date': date_input()}
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.instance.user = user
+        self.fields['kind'].required = False
+        self.fields['icon'].initial = self.initial['icon'] = self.instance.symbol
+        if self.instance.pk:
+            del self.fields['already_paid']  # its payments are already recorded
         self.fields['borrowed_on'].widget.attrs['max'] = timezone.localdate().isoformat()
+
+    def clean_kind(self):
+        return self.cleaned_data['kind'] or self.instance.kind
 
     def clean_borrowed_on(self):
         return not_in_future(self.cleaned_data['borrowed_on'])
@@ -43,11 +55,31 @@ class DebtForm(forms.ModelForm):
         borrowed, due = cleaned_data.get('borrowed_on'), cleaned_data.get('due_date')
         if borrowed and due and due < borrowed:
             self.add_error('due_date', _('The due date cannot be before the date borrowed'))
-        amount = cleaned_data.get('amount')
+        amount, monthly = cleaned_data.get('amount'), cleaned_data.get('monthly_payment')
+        first = cleaned_data.get('first_payment_on')
+        if monthly and borrowed and not first:
+            cleaned_data['first_payment_on'] = add_months(borrowed, 1)
+        if first and borrowed and first < borrowed:
+            self.add_error('first_payment_on', _('The first payment cannot be before the date borrowed'))
+        if amount and monthly and monthly > amount:
+            self.add_error('monthly_payment', _('This is more than the total to pay'))
+        elif amount and monthly and amount > monthly * MAX_TERM:
+            self.add_error('monthly_payment', _('Paying this off would take more than 50 years. Enter a higher amount'))
+        # Keep only a choice that differs from the kind's own icon, so the icon can still follow the kind
+        if cleaned_data.get('icon') == KIND_ICONS.get(cleaned_data.get('kind')):
+            cleaned_data['icon'] = ''
+        if amount and (cleaned_data.get('already_paid') or 0) > amount:
+            self.add_error('already_paid', _('This is more than the total to pay'))
         if amount and self.instance.pk and amount < self.instance.paid():
             self.add_error('amount', _('You have already paid %(amount)s OMR. Enter that much or more.')
                            % {'amount': floatformat(self.instance.paid(), '2g')})
         return cleaned_data
+
+    def save(self):
+        debt = super().save()
+        if self.cleaned_data.get('already_paid'):
+            debt.payments.create(amount=self.cleaned_data['already_paid'])
+        return debt
 
 
 class PaymentForm(forms.ModelForm):

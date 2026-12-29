@@ -5,11 +5,12 @@ from html.parser import HTMLParser
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from registration.models import Contribution, Preferences, SavingsGoal, WishlistItem
 
 from debts.models import Debt, Payment
+from registration.templatetags.ui import script_text
 
 from .models import Budget, Expense
 
@@ -89,7 +90,7 @@ class ArabicTests(TestCase):
     def test_signed_in_pages(self):
         self.login()
         urls = [reverse(n) for n in ('home', 'preferences', 'manage_savings_goal', 'manage_wishlist', 'contribute', 'debts', 'add_debt',
-                                     'expenses', 'add_expense', 'budgets')]
+                                     'expenses', 'insights', 'add_expense', 'budgets')]
         urls += [reverse('goal_details', args=[self.goal.id]), reverse('manage_savings_goal', args=[self.goal.id]),
                  reverse('edit_transaction', args=[self.deposit.id]), reverse('delete_transaction', args=[self.deposit.id]),
                  reverse('edit_expense', args=[self.expense.id]), reverse('delete_expense', args=[self.expense.id]),
@@ -100,11 +101,27 @@ class ArabicTests(TestCase):
         for url in urls:
             self.assert_arabic(self.client.get(url), url)
 
+    def test_a_planned_debt_and_its_schedule(self):
+        self.login()
+        for start in (-3, 40):  # behind, and not started yet
+            Debt.objects.create(user=self.user, lender='بنك', kind='car', amount=1500, monthly_payment=100,
+                                first_payment_on=self.today + timedelta(days=start))
+        for debt in Debt.objects.filter(lender='بنك'):
+            self.assert_arabic(self.client.get(reverse('debt_details', args=[debt.id])), 'schedule')
+        self.assert_arabic(self.client.get(reverse('home')), 'overview')
+
+    def test_words_added_by_scripts(self):
+        with translation.override('ar'):
+            words = script_text()
+        for name in ('symbol', 'language', 'icons'):
+            del words[name]
+        self.assertEqual({k: v for k, v in words.items() if re.search('[A-Za-z]', v)}, {})
+
     def test_below_monthly_target_warning(self):
         self.login()
         Contribution.objects.all().delete()
         Preferences.objects.create(user=self.user, salary_day=25, monthly_target=190)
-        self.assert_arabic(self.client.get(reverse('home')), 'below target')
+        self.assert_arabic(self.client.get(reverse('manage_savings_goal')), 'below target')
         self.assert_arabic(self.client.post(reverse('preferences'), {'salary_day': 40, 'monthly_target': 0}), 'settings errors')
         self.assert_arabic(self.client.post(reverse('preferences'), {'salary_day': 5}, follow=True), 'settings saved')
 

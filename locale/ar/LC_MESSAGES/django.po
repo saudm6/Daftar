@@ -10,13 +10,12 @@ msgstr ""
 "POT-Creation-Date: 2026-12-08 14:17+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language: ar\n"
 "Language-Team: ar <LL@li.org>\n"
-"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n % 100 >= 3 && n % 100 "
-"<= 10 ? 3 : n % 100 >= 11 && n % 100 <= 99 ? 4 : 5);\n"
+"Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n % 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 && n % 100 <= 99 ? 4 : 5);\n"
 "Generated-By: Babel 2.19.0\n"
 
 #: expenses/forms.py:17 registration/forms.py:61
@@ -27,8 +26,9 @@ msgstr "المبلغ (OMR)"
 msgid "Choose a category"
 msgstr "اختر فئة"
 
-#: expenses/forms.py:18 expenses/templates/expenses/month.html:67 registration/forms.py:54
-#: registration/forms.py:128 registration/templates/savings_goals.html:26
+#: expenses/forms.py:18 expenses/templates/expenses/month.html:67
+#: registration/forms.py:54 registration/forms.py:128
+#: registration/templates/savings_goals.html:26
 msgid "Category"
 msgstr "الفئة"
 
@@ -40,7 +40,8 @@ msgstr "ليس من المدخرات"
 msgid "Paid from a savings goal (optional)"
 msgstr "مدفوع من هدف ادخار (اختياري)"
 
-#: expenses/forms.py:26 expenses/templates/expenses/month.html:67 registration/templates/_ledger.html:6
+#: expenses/forms.py:26 expenses/templates/expenses/month.html:67
+#: registration/templates/_ledger.html:6
 msgid "Date"
 msgstr "التاريخ"
 
@@ -59,7 +60,8 @@ msgstr "اختر تاريخ اليوم أو تاريخًا سابقًا"
 
 #: expenses/forms.py:56 registration/forms.py:97
 #, python-format
-msgid "Only %(amount)s OMR is saved towards %(goal)s. Enter that much or less."
+msgid ""
+"Only %(amount)s OMR is saved towards %(goal)s. Enter that much or less."
 msgstr "المدخر في %(goal)s هو %(amount)s OMR فقط. أدخل هذا المبلغ أو أقل."
 
 #: expenses/forms.py:93
@@ -110,19 +112,25 @@ msgstr "أخرى"
 msgid "Budgets"
 msgstr "الميزانيات"
 
-#: expenses/templates/expenses/budgets.html:4 expenses/templates/expenses/expense_form.html:5
+#: expenses/templates/expenses/budgets.html:4
+#: expenses/templates/expenses/expense_form.html:5
 #: expenses/templates/expenses/month.html:5 registration/templates/404.html:10
-#: registration/templates/500.html:10 registration/templates/authentication/auth_base.html:10
+#: registration/templates/500.html:10
+#: registration/templates/authentication/auth_base.html:10
 #: registration/templates/authentication/auth_base.html:21
 #: registration/templates/authentication/login.html:10
 #: registration/templates/authentication/login.html:21
 #: registration/templates/authentication/register.html:10
-#: registration/templates/authentication/register.html:21 registration/templates/base.html:11
-#: registration/templates/base.html:22 registration/templates/confirm_delete.html:5
-#: registration/templates/contribute.html:5 registration/templates/edit_transaction.html:5
-#: registration/templates/goal_details.html:5 registration/templates/home.html:5
-#: registration/templates/progress.html:5 registration/templates/savings_goals.html:5
-#: registration/templates/start_saving.html:4 registration/templates/wishlist.html:5
+#: registration/templates/authentication/register.html:21
+#: registration/templates/base.html:11 registration/templates/base.html:22
+#: registration/templates/confirm_delete.html:5
+#: registration/templates/contribute.html:5
+#: registration/templates/edit_transaction.html:5
+#: registration/templates/goal_details.html:5
+#: registration/templates/home.html:5 registration/templates/progress.html:5
+#: registration/templates/savings_goals.html:5
+#: registration/templates/start_saving.html:4
+#: registration/templates/wishlist.html:5
 msgid "Daftar"
 msgstr "دفتر"
 
@@ -131,51 +139,47 @@ msgid "Monthly budgets"
 msgstr "الميزانيات الشهرية"
 
 #: expenses/templates/expenses/budgets.html:9
-msgid "A limit for each category that applies every month. Leave a field empty for no limit"
+msgid ""
+"A limit for each category that applies every month. Leave a field empty for "
+"no limit"
 msgstr "حد لكل فئة يسري كل شهر. اترك الحقل فارغًا إذا لم ترد حدًا"
 
 #: expenses/templates/expenses/budgets.html:16
 msgid "Save budgets"
 msgstr "حفظ الميزانيات"
 
-#: expenses/templates/expenses/budgets.html:17 expenses/templates/expenses/expense_form.html:22
-#: registration/templates/confirm_delete.html:28 registration/templates/edit_transaction.html:19
+#: expenses/templates/expenses/budgets.html:17
+#: expenses/templates/expenses/expense_form.html:22
+#: registration/templates/confirm_delete.html:28
+#: registration/templates/edit_transaction.html:19
 #: registration/templates/start_saving.html:17
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: expenses/templates/expenses/expense_form.html:5 expenses/templates/expenses/expense_form.html:9
+#: expenses/templates/expenses/expense_form.html:5
+#: expenses/templates/expenses/expense_form.html:9
 msgid "Edit expense"
 msgstr "تعديل المصروف"
 
-#: expenses/templates/expenses/expense_form.html:5 expenses/templates/expenses/expense_form.html:9
-#: expenses/templates/expenses/month.html:14 expenses/templates/expenses/month.html:82
+#: expenses/templates/expenses/expense_form.html:5
+#: expenses/templates/expenses/expense_form.html:9
+#: expenses/templates/expenses/month.html:14
+#: expenses/templates/expenses/month.html:82
 #: registration/templates/home.html:19
 msgid "Add expense"
 msgstr "إضافة مصروف"
 
-#: expenses/templates/expenses/expense_form.html:11
-#, python-format
-msgid "%(category)s, %(amount)s on %(date)s"
-msgstr "%(category)s، %(amount)s في %(date)s"
-
-#: expenses/templates/expenses/expense_form.html:13
-msgid "If you paid from savings, choose the goal and the money comes out of it too"
-msgstr "إذا دفعت من مدخراتك، فاختر الهدف ليُخصم المبلغ منه أيضًا"
-
-#: expenses/templates/expenses/expense_form.html:21 registration/templates/edit_transaction.html:18
+#: expenses/templates/expenses/expense_form.html:21
+#: registration/templates/edit_transaction.html:18
 msgid "Save changes"
 msgstr "حفظ التغييرات"
-
-#: expenses/templates/expenses/expense_form.html:21
-msgid "Save expense"
-msgstr "حفظ المصروف"
 
 #: expenses/templates/expenses/expense_form.html:28 expenses/views.py:108
 msgid "Delete expense"
 msgstr "حذف المصروف"
 
-#: expenses/templates/expenses/month.html:5 expenses/templates/expenses/month.html:10
+#: expenses/templates/expenses/month.html:5
+#: expenses/templates/expenses/month.html:10
 #: registration/templates/base.html:28
 msgid "Expenses"
 msgstr "المصروفات"
@@ -188,11 +192,6 @@ msgstr "تحديد الميزانيات"
 msgid "Month"
 msgstr "الشهر"
 
-#: expenses/templates/expenses/month.html:25 registration/templates/_spending_card.html:4
-#, python-format
-msgid "Spent in %(month)s"
-msgstr "المصروف في %(month)s"
-
 #: expenses/templates/expenses/month.html:29
 #, python-format
 msgid "Over budget by %(amount)s of %(total)s budgeted"
@@ -203,22 +202,10 @@ msgstr "تجاوز بمقدار %(amount)s لميزانية قدرها %(total)s
 msgid "%(amount)s left of %(total)s budgeted"
 msgstr "المتبقي %(amount)s من ميزانية قدرها %(total)s"
 
-#: expenses/templates/expenses/month.html:31
-#, python-format
-msgid "%(percentage)s%% of budget spent"
-msgstr "صُرف %(percentage)s%% من الميزانية"
-
-#: expenses/templates/expenses/month.html:35 registration/templates/_spending_card.html:11
+#: expenses/templates/expenses/month.html:35
+#: registration/templates/_spending_card.html:11
 msgid "No budgets set"
 msgstr "لم تُحدد ميزانيات"
-
-#: expenses/templates/expenses/month.html:35
-msgid "Set a monthly limit"
-msgstr "تحديد حد شهري"
-
-#: expenses/templates/expenses/month.html:41
-msgid "By category"
-msgstr "حسب الفئة"
 
 #: expenses/templates/expenses/month.html:46
 #, python-format
@@ -235,24 +222,13 @@ msgstr "تجاوز بمقدار %(amount)s"
 msgid "%(amount)s left"
 msgstr "المتبقي %(amount)s"
 
-#: expenses/templates/expenses/month.html:54
-msgid "No budget"
-msgstr "بدون ميزانية"
-
-#: expenses/templates/expenses/month.html:63
-#, python-format
-msgid "Expenses in %(month)s"
-msgstr "مصروفات %(month)s"
-
 #: expenses/templates/expenses/month.html:67
-msgid "Note"
-msgstr "ملاحظة"
-
-#: expenses/templates/expenses/month.html:67 registration/templates/_ledger.html:6
+#: registration/templates/_ledger.html:6
 msgid "Amount"
 msgstr "المبلغ"
 
-#: expenses/templates/expenses/month.html:67 registration/templates/_ledger.html:6
+#: expenses/templates/expenses/month.html:67
+#: registration/templates/_ledger.html:6
 msgid "Actions"
 msgstr "الإجراءات"
 
@@ -261,17 +237,10 @@ msgstr "الإجراءات"
 msgid "from <bdi>%(goal)s</bdi>"
 msgstr "من <bdi>%(goal)s</bdi>"
 
-#: expenses/templates/expenses/month.html:74
-msgid "From"
-msgstr "من"
-
 #: expenses/templates/expenses/month.html:76
-#, python-format
-msgid "Edit %(category)s expense of %(amount)s Omani rials on %(date)s"
-msgstr "تعديل مصروف %(category)s بمبلغ %(amount)s ريال عماني في %(date)s"
-
-#: expenses/templates/expenses/month.html:76 registration/templates/_ledger.html:15
-#: registration/templates/savings_goals.html:64 registration/templates/wishlist.html:73
+#: registration/templates/_ledger.html:15
+#: registration/templates/savings_goals.html:64
+#: registration/templates/wishlist.html:73
 msgid "Edit"
 msgstr "تعديل"
 
@@ -345,7 +314,8 @@ msgstr "أدخل مبلغًا مستهدفًا أكبر من 0"
 msgid "Choose today or a later date"
 msgstr "اختر تاريخ اليوم أو تاريخًا لاحقًا"
 
-#: registration/forms.py:54 registration/forms.py:115 registration/forms.py:127
+#: registration/forms.py:54 registration/forms.py:115
+#: registration/forms.py:127
 msgid "Name"
 msgstr "الاسم"
 
@@ -476,7 +446,8 @@ msgstr "صندوق الطوارئ"
 msgid "New laptop"
 msgstr "حاسوب محمول جديد"
 
-#: registration/templates/_ledger.html:3 registration/templates/goal_details.html:72
+#: registration/templates/_ledger.html:3
+#: registration/templates/goal_details.html:72
 msgid "Transaction history"
 msgstr "سجل المعاملات"
 
@@ -488,8 +459,8 @@ msgstr "الهدف"
 msgid "Type"
 msgstr "النوع"
 
-#: registration/templates/_ledger.html:11 registration/templates/edit_transaction.html:8
-#: registration/views.py:278
+#: registration/templates/_ledger.html:11
+#: registration/templates/edit_transaction.html:8 registration/views.py:278
 msgid "j M Y, H:i"
 msgstr "j M Y، H:i"
 
@@ -511,10 +482,6 @@ msgstr "تجاوزت الميزانية بمقدار %(amount)s"
 #, python-format
 msgid "%(amount)s of budget left"
 msgstr "المتبقي من الميزانية %(amount)s"
-
-#: registration/templates/_spending_card.html:13
-msgid "View expenses"
-msgstr "عرض المصروفات"
 
 #: registration/templates/authentication/login.html:10
 #: registration/templates/authentication/login.html:22
@@ -609,7 +576,8 @@ msgstr "إرسال رابط جديد"
 
 #: registration/templates/authentication/password_reset_email.txt:1
 #, python-format
-msgid "Someone asked to reset the password for your Daftar account (%(username)s)."
+msgid ""
+"Someone asked to reset the password for your Daftar account (%(username)s)."
 msgstr "طلب شخص ما إعادة تعيين كلمة المرور لحسابك في دفتر (%(username)s)."
 
 #: registration/templates/authentication/password_reset_email.txt:3
@@ -626,7 +594,9 @@ msgid "Check your email"
 msgstr "تحقق من بريدك الإلكتروني"
 
 #: registration/templates/authentication/password_reset_sent.html:6
-msgid "If an account uses that address, a link to choose a new password is on its way."
+msgid ""
+"If an account uses that address, a link to choose a new password is on its "
+"way."
 msgstr "إذا كان هناك حساب بهذا العنوان، فسيصلك رابط لاختيار كلمة مرور جديدة."
 
 #: registration/templates/authentication/password_reset_subject.txt:1
@@ -661,23 +631,12 @@ msgstr "الانتقال إلى المحتوى"
 msgid "Main navigation"
 msgstr "التنقل الرئيسي"
 
-#: registration/templates/base.html:23
-msgid "Toggle navigation"
-msgstr "إظهار القائمة أو إخفاؤها"
-
-#: registration/templates/base.html:27 registration/templates/home.html:5
-msgid "Home"
-msgstr "الرئيسية"
-
-#: registration/templates/base.html:29
-msgid "Goals"
-msgstr "الأهداف"
-
 #: registration/templates/base.html:30 registration/templates/wishlist.html:5
 msgid "Wishlist"
 msgstr "قائمة الأمنيات"
 
-#: registration/templates/base.html:31 registration/templates/contribute.html:5
+#: registration/templates/base.html:31
+#: registration/templates/contribute.html:5
 #: registration/templates/contribute.html:9
 msgid "Transactions"
 msgstr "المعاملات"
@@ -706,41 +665,49 @@ msgstr "حفظ المعاملة"
 msgid "Create a goal before recording a deposit or withdrawal."
 msgstr "أنشئ هدفًا قبل تسجيل إيداع أو سحب."
 
-#: registration/templates/contribute.html:22 registration/templates/contribute.html:44
+#: registration/templates/contribute.html:22
+#: registration/templates/contribute.html:44
 #: registration/templates/progress.html:41
 msgid "Create a goal"
 msgstr "إنشاء هدف"
 
-#: registration/templates/contribute.html:27 registration/templates/savings_goals.html:23
+#: registration/templates/contribute.html:27
+#: registration/templates/savings_goals.html:23
 msgid "Your goals"
 msgstr "أهدافك"
 
-#: registration/templates/contribute.html:34 registration/templates/goal_details.html:11
+#: registration/templates/contribute.html:34
+#: registration/templates/goal_details.html:11
 #: registration/templates/savings_goals.html:59
 #, python-format
 msgid "%(amount)s by %(date)s"
 msgstr "%(amount)s بحلول %(date)s"
 
-#: registration/templates/contribute.html:37 registration/templates/savings_goals.html:63
+#: registration/templates/contribute.html:37
+#: registration/templates/savings_goals.html:63
 #, python-format
 msgid "Add money to %(name)s"
 msgstr "إضافة مال إلى %(name)s"
 
-#: registration/templates/contribute.html:37 registration/templates/goal_details.html:21
+#: registration/templates/contribute.html:37
+#: registration/templates/goal_details.html:21
 #: registration/templates/savings_goals.html:63
 msgid "Add money"
 msgstr "إضافة مال"
 
-#: registration/templates/contribute.html:38 registration/templates/savings_goals.html:65
+#: registration/templates/contribute.html:38
+#: registration/templates/savings_goals.html:65
 #, python-format
 msgid "Details of %(name)s"
 msgstr "تفاصيل %(name)s"
 
-#: registration/templates/contribute.html:38 registration/templates/savings_goals.html:65
+#: registration/templates/contribute.html:38
+#: registration/templates/savings_goals.html:65
 msgid "Details"
 msgstr "التفاصيل"
 
-#: registration/templates/contribute.html:44 registration/templates/progress.html:41
+#: registration/templates/contribute.html:44
+#: registration/templates/progress.html:41
 #: registration/templates/savings_goals.html:75
 msgid "No savings goals yet"
 msgstr "لا توجد أهداف ادخار بعد"
@@ -758,11 +725,13 @@ msgstr "معاملاتك"
 msgid "Show all %(total_count)s"
 msgstr "عرض الكل (%(total_count)s)"
 
-#: registration/templates/contribute.html:54 registration/templates/goal_details.html:76
+#: registration/templates/contribute.html:54
+#: registration/templates/goal_details.html:76
 msgid "No transactions yet"
 msgstr "لا توجد معاملات بعد"
 
-#: registration/templates/edit_transaction.html:5 registration/templates/edit_transaction.html:10
+#: registration/templates/edit_transaction.html:5
+#: registration/templates/edit_transaction.html:10
 msgid "Edit transaction"
 msgstr "تعديل المعاملة"
 
@@ -783,12 +752,13 @@ msgstr "إعادة فتح الهدف"
 msgid "Mark as completed"
 msgstr "تعليم كمنجز"
 
-#: registration/templates/goal_details.html:23 registration/templates/savings_goals.html:9
+#: registration/templates/goal_details.html:23
+#: registration/templates/savings_goals.html:9
 msgid "Edit goal"
 msgstr "تعديل الهدف"
 
-#: registration/templates/goal_details.html:30 registration/templates/home.html:63
-#: registration/templates/progress.html:19
+#: registration/templates/goal_details.html:30
+#: registration/templates/home.html:63 registration/templates/progress.html:19
 #, python-format
 msgid "%(percentage)s%% of %(name)s saved"
 msgstr "تم ادخار %(percentage)s%% من %(name)s"
@@ -803,9 +773,9 @@ msgstr "أُنجز في %(date)s. لن ينقص الصرف منه من تقدم�
 msgid "Funded, with %(amount)s over target"
 msgstr "اكتمل المبلغ، بزيادة %(amount)s على المستهدف"
 
-#: registration/templates/goal_details.html:35 registration/templates/home.html:66
-#: registration/templates/progress.html:32 registration/templates/wishlist.html:68
-#: registration/views.py:365
+#: registration/templates/goal_details.html:35
+#: registration/templates/home.html:66 registration/templates/progress.html:32
+#: registration/templates/wishlist.html:68 registration/views.py:365
 msgid "Funded"
 msgstr "اكتمل المبلغ"
 
@@ -830,29 +800,14 @@ msgstr "العودة إلى الأهداف"
 msgid "Delete goal"
 msgstr "حذف الهدف"
 
-#: registration/templates/home.html:10
-msgid "Set a savings goal in rial and fill it one deposit at a time"
-msgstr "حدد هدف ادخار بالريال واملأه إيداعًا بعد إيداع"
-
-#: registration/templates/home.html:11
-msgid "Log deposits and withdrawals and see how far each goal has to go"
-msgstr "سجّل الإيداعات والسحوبات واعرف المتبقي لكل هدف"
-
-#: registration/templates/home.html:12 registration/templates/savings_goals.html:9
+#: registration/templates/home.html:12
+#: registration/templates/savings_goals.html:9
 #: registration/templates/start_saving.html:16
 msgid "Create savings goal"
 msgstr "إنشاء هدف ادخار"
 
-#: registration/templates/home.html:17
-msgid "Dashboard"
-msgstr "لوحة المتابعة"
-
-#: registration/templates/home.html:17
-#, python-format
-msgid "As of %(today)s"
-msgstr "حتى %(today)s"
-
-#: registration/templates/home.html:20 registration/templates/savings_goals.html:81
+#: registration/templates/home.html:20
+#: registration/templates/savings_goals.html:81
 msgid "Add a transaction"
 msgstr "إضافة معاملة"
 
@@ -863,18 +818,14 @@ msgstr "إجمالي المدخرات"
 #: registration/templates/home.html:28
 #, python-format
 msgid "%(percentage)s%% funded of %(target)s across %(count)s open goal"
-msgid_plural "%(percentage)s%% funded of %(target)s across %(count)s open goals"
+msgid_plural ""
+"%(percentage)s%% funded of %(target)s across %(count)s open goals"
 msgstr[0] "اكتمل %(percentage)s%% من %(target)s، ولا توجد أهداف مفتوحة"
 msgstr[1] "اكتمل %(percentage)s%% من %(target)s في هدف مفتوح واحد"
 msgstr[2] "اكتمل %(percentage)s%% من %(target)s في هدفين مفتوحين"
 msgstr[3] "اكتمل %(percentage)s%% من %(target)s في %(count)s أهداف مفتوحة"
 msgstr[4] "اكتمل %(percentage)s%% من %(target)s في %(count)s هدفًا مفتوحًا"
 msgstr[5] "اكتمل %(percentage)s%% من %(target)s في %(count)s هدف مفتوح"
-
-#: registration/templates/home.html:29
-#, python-format
-msgid "Overall progress %(percentage)s%%"
-msgstr "التقدم الإجمالي %(percentage)s%%"
 
 #: registration/templates/home.html:38
 msgid "Nearest target date"
@@ -906,14 +857,22 @@ msgstr "تغيير التاريخ"
 
 #: registration/templates/home.html:49
 #, python-format
-msgid "<bdi>%(name)s</bdi> is <span class=\"negative\">%(count)s day overdue</span>."
-msgid_plural "<bdi>%(name)s</bdi> is <span class=\"negative\">%(count)s days overdue</span>."
+msgid ""
+"<bdi>%(name)s</bdi> is <span class=\"negative\">%(count)s day "
+"overdue</span>."
+msgid_plural ""
+"<bdi>%(name)s</bdi> is <span class=\"negative\">%(count)s days "
+"overdue</span>."
 msgstr[0] "<bdi>%(name)s</bdi> <span class=\"negative\">ليس متأخرًا</span>."
-msgstr[1] "<bdi>%(name)s</bdi> <span class=\"negative\">متأخر يومًا واحدًا</span>."
+msgstr[1] ""
+"<bdi>%(name)s</bdi> <span class=\"negative\">متأخر يومًا واحدًا</span>."
 msgstr[2] "<bdi>%(name)s</bdi> <span class=\"negative\">متأخر يومين</span>."
-msgstr[3] "<bdi>%(name)s</bdi> <span class=\"negative\">متأخر %(count)s أيام</span>."
-msgstr[4] "<bdi>%(name)s</bdi> <span class=\"negative\">متأخر %(count)s يومًا</span>."
-msgstr[5] "<bdi>%(name)s</bdi> <span class=\"negative\">متأخر %(count)s يوم</span>."
+msgstr[3] ""
+"<bdi>%(name)s</bdi> <span class=\"negative\">متأخر %(count)s أيام</span>."
+msgstr[4] ""
+"<bdi>%(name)s</bdi> <span class=\"negative\">متأخر %(count)s يومًا</span>."
+msgstr[5] ""
+"<bdi>%(name)s</bdi> <span class=\"negative\">متأخر %(count)s يوم</span>."
 
 #: registration/templates/home.html:49
 #, python-format
@@ -928,32 +887,11 @@ msgstr "اكتملت جميع المبالغ"
 msgid "Every goal has reached its target"
 msgstr "بلغت جميع الأهداف مبالغها المستهدفة"
 
-#: registration/templates/home.html:59
-msgid "Progress by goal"
-msgstr "التقدم حسب الهدف"
-
 #: registration/templates/home.html:66 registration/templates/progress.html:32
-#: registration/templates/savings_goals.html:59 registration/templates/wishlist.html:68
+#: registration/templates/savings_goals.html:59
+#: registration/templates/wishlist.html:68
 msgid "Completed"
 msgstr "منجز"
-
-#: registration/templates/home.html:66
-#, python-format
-msgid "<span class=\"num\">%(amount)s</span> to go"
-msgstr "المتبقي <span class=\"num\">%(amount)s</span>"
-
-#: registration/templates/home.html:73
-msgid "Manage goals"
-msgstr "إدارة الأهداف"
-
-#: registration/templates/savings_goals.html:5
-msgid "Manage Savings Goals"
-msgstr "إدارة أهداف الادخار"
-
-#: registration/templates/savings_goals.html:10
-#, python-format
-msgid "Set a target amount in %(currency)s and the date you want it by"
-msgstr "حدد المبلغ المستهدف بـ %(currency)s والتاريخ الذي تريد بلوغه فيه"
 
 #: registration/templates/savings_goals.html:17
 msgid "Update goal"
@@ -963,7 +901,8 @@ msgstr "تحديث الهدف"
 msgid "Create goal"
 msgstr "إنشاء الهدف"
 
-#: registration/templates/savings_goals.html:18 registration/templates/wishlist.html:18
+#: registration/templates/savings_goals.html:18
+#: registration/templates/wishlist.html:18
 msgid "Cancel editing"
 msgstr "إلغاء التعديل"
 
@@ -971,7 +910,8 @@ msgstr "إلغاء التعديل"
 msgid "All categories"
 msgstr "كل الفئات"
 
-#: registration/templates/savings_goals.html:35 registration/templates/wishlist.html:35
+#: registration/templates/savings_goals.html:35
+#: registration/templates/wishlist.html:35
 msgid "Sort by"
 msgstr "الترتيب حسب"
 
@@ -979,7 +919,8 @@ msgstr "الترتيب حسب"
 msgid "Default"
 msgstr "الافتراضي"
 
-#: registration/templates/savings_goals.html:38 registration/templates/wishlist.html:38
+#: registration/templates/savings_goals.html:38
+#: registration/templates/wishlist.html:38
 msgid "Name (A–Z)"
 msgstr "الاسم (أبجديًا)"
 
@@ -995,20 +936,24 @@ msgstr "التقدم (الأعلى أولًا)"
 msgid "Progress (lowest first)"
 msgstr "التقدم (الأدنى أولًا)"
 
-#: registration/templates/savings_goals.html:44 registration/templates/wishlist.html:43
+#: registration/templates/savings_goals.html:44
+#: registration/templates/wishlist.html:43
 msgid "Apply"
 msgstr "تطبيق"
 
-#: registration/templates/savings_goals.html:46 registration/templates/wishlist.html:45
+#: registration/templates/savings_goals.html:46
+#: registration/templates/wishlist.html:45
 msgid "Clear filters"
 msgstr "مسح عوامل التصفية"
 
-#: registration/templates/savings_goals.html:56 registration/templates/wishlist.html:55
+#: registration/templates/savings_goals.html:56
+#: registration/templates/wishlist.html:55
 #, python-format
 msgid "Select %(name)s"
 msgstr "تحديد %(name)s"
 
-#: registration/templates/savings_goals.html:64 registration/templates/wishlist.html:73
+#: registration/templates/savings_goals.html:64
+#: registration/templates/wishlist.html:73
 #, python-format
 msgid "Edit %(name)s"
 msgstr "تعديل %(name)s"
@@ -1038,7 +983,8 @@ msgstr "الأهداف المنجزة"
 msgid "%(amount)s · Completed on %(date)s"
 msgstr "%(amount)s · أُنجز في %(date)s"
 
-#: registration/templates/start_saving.html:4 registration/templates/wishlist.html:79
+#: registration/templates/start_saving.html:4
+#: registration/templates/wishlist.html:79
 msgid "Start saving"
 msgstr "بدء الادخار"
 
@@ -1049,9 +995,10 @@ msgstr "بدء الادخار من أجل <bdi>%(name)s</bdi>"
 
 #: registration/templates/start_saving.html:9
 msgid ""
-"Add a monthly amount to get a suggested target date, then adjust anything before you create the "
-"goal"
-msgstr "أضف مبلغًا شهريًا للحصول على تاريخ مقترح، ثم عدّل ما تشاء قبل إنشاء الهدف"
+"Add a monthly amount to get a suggested target date, then adjust anything "
+"before you create the goal"
+msgstr ""
+"أضف مبلغًا شهريًا للحصول على تاريخ مقترح، ثم عدّل ما تشاء قبل إنشاء الهدف"
 
 #: registration/templates/wishlist.html:9
 msgid "Edit wishlist item"
@@ -1062,7 +1009,8 @@ msgid "Add to wishlist"
 msgstr "إضافة إلى قائمة الأمنيات"
 
 #: registration/templates/wishlist.html:10
-msgid "Note what you want now and turn it into a savings goal when you're ready"
+msgid ""
+"Note what you want now and turn it into a savings goal when you're ready"
 msgstr "دوّن ما تريده الآن وحوّله إلى هدف ادخار عندما تكون مستعدًا"
 
 #: registration/templates/wishlist.html:17
@@ -1362,7 +1310,8 @@ msgstr "تم إنشاء الهدف من قائمة أمنياتك. أضف أول
 
 #, python-format
 msgid "This password is too short. It must contain at least %d character."
-msgid_plural "This password is too short. It must contain at least %d characters."
+msgid_plural ""
+"This password is too short. It must contain at least %d characters."
 msgstr[0] "كلمة المرور قصيرة جدًا. يجب ألا تقل عن %d حرف."
 msgstr[1] "كلمة المرور قصيرة جدًا. يجب ألا تقل عن حرف واحد (%d)."
 msgstr[2] "كلمة المرور قصيرة جدًا. يجب ألا تقل عن حرفين (%d)."
@@ -1373,14 +1322,6 @@ msgstr[5] "كلمة المرور قصيرة جدًا. يجب ألا تقل عن 
 #: expenses/models.py:11
 msgid "Car repairs"
 msgstr "إصلاحات السيارة"
-
-#: debts/forms.py:24
-msgid "Amount to pay back (OMR)"
-msgstr "المبلغ المطلوب سداده (OMR)"
-
-#: debts/forms.py:29
-msgid "Who you owe"
-msgstr "الدائن"
 
 #: debts/forms.py:29
 msgid "Date borrowed"
@@ -1416,28 +1357,17 @@ msgstr "تاريخ الدفعة"
 msgid "Only %(amount)s OMR is left to pay. Enter that much or less."
 msgstr "المتبقي للسداد %(amount)s OMR فقط. أدخل هذا المبلغ أو أقل."
 
-#: debts/templates/debts/debt_form.html:4 debts/templates/debts/debt_form.html:8
+#: debts/templates/debts/debt_form.html:4
+#: debts/templates/debts/debt_form.html:8
 #: debts/templates/debts/details.html:15
 msgid "Edit debt"
 msgstr "تعديل الدين"
 
-#: debts/templates/debts/debt_form.html:4 debts/templates/debts/debt_form.html:8
-#: debts/templates/debts/list.html:14 debts/templates/debts/list.html:19
+#: debts/templates/debts/debt_form.html:4
+#: debts/templates/debts/debt_form.html:8 debts/templates/debts/list.html:14
+#: debts/templates/debts/list.html:19
 msgid "Add debt"
 msgstr "إضافة دين"
-
-#: debts/templates/debts/debt_form.html:9
-msgid "Enter the whole sum you have to pay back. No interest is added"
-msgstr "أدخل المبلغ الكامل الذي عليك سداده. لا تُضاف أي فوائد"
-
-#: debts/templates/debts/debt_form.html:16
-msgid "Save debt"
-msgstr "حفظ الدين"
-
-#: debts/templates/debts/details.html:11
-#, python-format
-msgid "Borrowed on %(date)s"
-msgstr "استُدين في %(date)s"
 
 #: debts/templates/debts/details.html:11 debts/templates/debts/list.html:45
 #, python-format
@@ -1445,7 +1375,8 @@ msgid "Due %(date)s"
 msgstr "يستحق في %(date)s"
 
 #: debts/templates/debts/details.html:14 debts/templates/debts/list.html:55
-#: debts/templates/debts/payment_form.html:5 debts/templates/debts/payment_form.html:9
+#: debts/templates/debts/payment_form.html:5
+#: debts/templates/debts/payment_form.html:9
 msgid "Record payment"
 msgstr "تسجيل دفعة"
 
@@ -1454,7 +1385,8 @@ msgid "Left to pay"
 msgstr "المتبقي للسداد"
 
 #: debts/templates/debts/details.html:22 debts/templates/debts/list.html:26
-#: debts/templates/debts/list.html:48 registration/templates/_debt_card.html:14
+#: debts/templates/debts/list.html:48
+#: registration/templates/_debt_card.html:14
 #, python-format
 msgid "%(percentage)s%% paid back"
 msgstr "سُدد %(percentage)s%%"
@@ -1462,11 +1394,6 @@ msgstr "سُدد %(percentage)s%%"
 #: debts/templates/debts/details.html:26 debts/templates/debts/list.html:66
 msgid "Paid off"
 msgstr "مسدد"
-
-#: debts/templates/debts/details.html:27
-#, python-format
-msgid "Paid %(paid)s of %(total)s"
-msgstr "سُدد %(paid)s من %(total)s"
 
 #: debts/templates/debts/details.html:27 debts/templates/debts/list.html:44
 #: registration/templates/savings_goals.html:73
@@ -1479,10 +1406,6 @@ msgstr[2] "متأخر يومين"
 msgstr[3] "متأخر %(count)s أيام"
 msgstr[4] "متأخر %(count)s يومًا"
 msgstr[5] "متأخر %(count)s يوم"
-
-#: debts/templates/debts/details.html:32
-msgid "Payments"
-msgstr "الدفعات"
 
 #: debts/templates/debts/details.html:41 debts/templates/debts/details.html:42
 msgid "Counted as an expense"
@@ -1497,10 +1420,6 @@ msgstr "تعديل دفعة بمبلغ %(amount)s ريال عماني في %(dat
 msgid "No payments yet"
 msgstr "لا توجد دفعات بعد"
 
-#: debts/templates/debts/details.html:55
-msgid "Back to debts"
-msgstr "العودة إلى الديون"
-
 #: debts/templates/debts/details.html:56 debts/views.py:69
 msgid "Delete debt"
 msgstr "حذف الدين"
@@ -1510,58 +1429,18 @@ msgstr "حذف الدين"
 msgid "Debts"
 msgstr "الديون"
 
-#: debts/templates/debts/list.html:11
-msgid "What you owe, and what you have paid back"
-msgstr "ما عليك من ديون وما سددته منها"
-
 #: debts/templates/debts/list.html:19
 msgid "No debts recorded"
 msgstr "لا توجد ديون مسجلة"
-
-#: debts/templates/debts/list.html:22 registration/templates/_debt_card.html:4
-msgid "You owe"
-msgstr "عليك"
-
-#: debts/templates/debts/list.html:25 registration/templates/_debt_card.html:9
-#, python-format
-msgid "Across %(count)s open debt"
-msgid_plural "Across %(count)s open debts"
-msgstr[0] "لا توجد ديون قائمة"
-msgstr[1] "في دين قائم واحد"
-msgstr[2] "في دينين قائمين"
-msgstr[3] "في %(count)s ديون قائمة"
-msgstr[4] "في %(count)s دينًا قائمًا"
-msgstr[5] "في %(count)s دين قائم"
-
-#: debts/templates/debts/list.html:30 registration/templates/_debt_card.html:11
-msgid "Everything is paid off"
-msgstr "سددت كل ديونك"
 
 #: debts/templates/debts/list.html:36
 msgid "Open debts"
 msgstr "الديون القائمة"
 
-#: debts/templates/debts/list.html:46
-msgid "No due date"
-msgstr "بدون تاريخ استحقاق"
-
-#: debts/templates/debts/list.html:51 debts/templates/debts/payment_form.html:10
-#, python-format
-msgid "%(left)s left of %(total)s"
-msgstr "المتبقي %(left)s من %(total)s"
-
-#: debts/templates/debts/list.html:55
-#, python-format
-msgid "Record a payment to %(lender)s"
-msgstr "تسجيل دفعة إلى %(lender)s"
-
-#: debts/templates/debts/payment_form.html:5 debts/templates/debts/payment_form.html:9
+#: debts/templates/debts/payment_form.html:5
+#: debts/templates/debts/payment_form.html:9
 msgid "Edit payment"
 msgstr "تعديل الدفعة"
-
-#: debts/templates/debts/payment_form.html:17
-msgid "Save payment"
-msgstr "حفظ الدفعة"
 
 #: debts/templates/debts/payment_form.html:24 debts/views.py:122
 msgid "Delete payment"
@@ -1585,8 +1464,11 @@ msgid "Delete the debt to %(lender)s?"
 msgstr "حذف الدين المستحق لـ %(lender)s؟"
 
 #: debts/views.py:67
-msgid "Its payment history goes too. Expenses already recorded are kept. This can't be undone"
-msgstr "سيُحذف سجل دفعاته أيضًا، وتبقى المصروفات المسجلة. لا يمكن التراجع عن ذلك"
+msgid ""
+"Its payment history goes too. Expenses already recorded are kept. This can't"
+" be undone"
+msgstr ""
+"سيُحذف سجل دفعاته أيضًا، وتبقى المصروفات المسجلة. لا يمكن التراجع عن ذلك"
 
 #: debts/views.py:68
 #, python-format
@@ -1636,21 +1518,6 @@ msgstr "سداد الديون"
 msgid "This expense is a debt payment. Change it here."
 msgstr "هذا المصروف دفعة من دين. عدّله من هنا."
 
-#: registration/templates/_debt_card.html:7
-#, python-format
-msgid "<bdi>%(lender)s</bdi> is %(count)s day overdue"
-msgid_plural "<bdi>%(lender)s</bdi> is %(count)s days overdue"
-msgstr[0] "دين <bdi>%(lender)s</bdi> غير متأخر"
-msgstr[1] "دين <bdi>%(lender)s</bdi> متأخر يومًا واحدًا"
-msgstr[2] "دين <bdi>%(lender)s</bdi> متأخر يومين"
-msgstr[3] "دين <bdi>%(lender)s</bdi> متأخر %(count)s أيام"
-msgstr[4] "دين <bdi>%(lender)s</bdi> متأخر %(count)s يومًا"
-msgstr[5] "دين <bdi>%(lender)s</bdi> متأخر %(count)s يوم"
-
-#: registration/templates/_debt_card.html:18
-msgid "View debts"
-msgstr "عرض الديون"
-
 #: registration/templates/savings_goals.html:67
 #, python-format
 msgid "Saved %(amount)s"
@@ -1681,7 +1548,6 @@ msgstr[5] "بقي %(count)s يوم"
 msgid "The payment cannot be before the date borrowed"
 msgstr "لا يمكن أن يسبق تاريخ الدفعة تاريخ الاستدانة"
 
-
 #: registration/templates/home.html
 msgid "Saved each month"
 msgstr "المدخرات كل شهر"
@@ -1702,7 +1568,8 @@ msgstr "أودعت %(deposited)s من الهدف الشهري %(target)s"
 
 #: registration/templates/home.html
 #, python-format
-msgid "%(month)s: %(deposited)s deposited, monthly target of %(target)s reached"
+msgid ""
+"%(month)s: %(deposited)s deposited, monthly target of %(target)s reached"
 msgstr "%(month)s: أودعت %(deposited)s وبلغت الهدف الشهري %(target)s"
 
 #: registration/templates/home.html
@@ -1731,16 +1598,12 @@ msgstr "%(month)s: مثل %(last)s"
 
 #: registration/templates/home.html
 #, python-format
-msgid "Each month runs from payday on day %(salary_day)s, so money moved before payday counts toward the month before"
-msgstr "يبدأ كل شهر من يوم الراتب في %(salary_day)s، لذا تُحسب الأموال المنقولة قبل يوم الراتب ضمن الشهر السابق"
-
-#: registration/templates/_debt_card.html
-msgid "Show"
-msgstr "إظهار"
-
-#: registration/templates/_debt_card.html
-msgid "Hide"
-msgstr "إخفاء"
+msgid ""
+"Each month runs from payday on day %(salary_day)s, so money moved before "
+"payday counts toward the month before"
+msgstr ""
+"يبدأ كل شهر من يوم الراتب في %(salary_day)s، لذا تُحسب الأموال المنقولة قبل "
+"يوم الراتب ضمن الشهر السابق"
 
 #: registration/templates/preferences.html
 msgid "Settings"
@@ -1781,3 +1644,692 @@ msgstr "أدخل هدفًا أكبر من 0 أو اتركه فارغًا"
 #: registration/forms.py
 msgid "Deposits to any goal count. Leave it empty for no target"
 msgstr "تُحسب الإيداعات في أي هدف. اتركه فارغًا إن لم ترد هدفًا"
+
+#: debts/forms.py
+msgid "Total to pay (OMR)"
+msgstr "المبلغ الكلي (OMR)"
+
+#: debts/forms.py
+msgid "Each month (OMR)"
+msgstr "كل شهر (OMR)"
+
+#: debts/forms.py
+msgid "Already paid (OMR)"
+msgstr "المدفوع سابقًا (OMR)"
+
+#: debts/forms.py debts/templates/debts/debt_form.html
+msgid "Icon"
+msgstr "الأيقونة"
+
+#: debts/forms.py
+msgid "First payment"
+msgstr "أول دفعة"
+
+#: debts/forms.py
+msgid "The first payment cannot be before the date borrowed"
+msgstr "لا يمكن أن تكون أول دفعة قبل تاريخ الاقتراض"
+
+#: debts/forms.py
+msgid "This is more than the total to pay"
+msgstr "هذا أكثر من المبلغ الكلي"
+
+#: debts/forms.py
+msgid "Paying this off would take more than 50 years. Enter a higher amount"
+msgstr "سيستغرق السداد أكثر من 50 سنة. أدخل مبلغًا أكبر"
+
+#: debts/models.py
+msgid "Car loan"
+msgstr "قرض سيارة"
+
+#: debts/models.py
+msgid "Home loan"
+msgstr "قرض منزل"
+
+#: debts/models.py
+msgid "Personal loan"
+msgstr "قرض شخصي"
+
+#: debts/models.py
+msgid "Study loan"
+msgstr "قرض دراسي"
+
+#: debts/models.py
+msgid "Credit card"
+msgstr "بطاقة ائتمان"
+
+#: debts/models.py
+msgid "Car"
+msgstr "سيارة"
+
+#: debts/models.py
+msgid "House"
+msgstr "منزل"
+
+#: debts/models.py
+msgid "Person"
+msgstr "شخص"
+
+#: debts/models.py
+msgid "Study"
+msgstr "دراسة"
+
+#: debts/models.py
+msgid "Card"
+msgstr "بطاقة"
+
+#: debts/models.py
+msgid "Money"
+msgstr "نقود"
+
+#: debts/models.py
+msgid "Bank"
+msgstr "بنك"
+
+#: debts/models.py
+msgid "Phone"
+msgstr "هاتف"
+
+#: debts/models.py
+msgid "Laptop"
+msgstr "حاسوب محمول"
+
+#: debts/models.py
+msgid "Motorbike"
+msgstr "دراجة نارية"
+
+#: debts/models.py
+msgid "Boat"
+msgstr "قارب"
+
+#: debts/models.py
+msgid "Plane"
+msgstr "طائرة"
+
+#: debts/models.py
+msgid "Ring"
+msgstr "خاتم"
+
+#: debts/models.py
+msgid "Furniture"
+msgstr "أثاث"
+
+#: debts/models.py
+msgid "Work"
+msgstr "عمل"
+
+#: debts/models.py
+msgid "Repairs"
+msgstr "إصلاحات"
+
+#: debts/models.py
+msgid "Gift"
+msgstr "هدية"
+
+#: debts/views.py
+msgid "No open debts to pay."
+msgstr "لا توجد ديون مفتوحة للسداد."
+
+#: expenses/forms.py
+msgid "Name (optional)"
+msgstr "الاسم (اختياري)"
+
+#: registration/templatetags/ui.py
+msgid "Close"
+msgstr "إغلاق"
+
+#: registration/templatetags/ui.py
+msgid "Total"
+msgstr "المجموع"
+
+#: registration/templatetags/ui.py
+msgid "Spent"
+msgstr "المصروف"
+
+#: registration/templatetags/ui.py
+msgid "Last 3 months"
+msgstr "آخر 3 أشهر"
+
+#: registration/templatetags/ui.py
+msgid "Last 6 months"
+msgstr "آخر 6 أشهر"
+
+#: registration/templatetags/ui.py
+msgid "Last 12 months"
+msgstr "آخر 12 شهرًا"
+
+#: registration/templatetags/ui.py
+msgid "Everything"
+msgstr "كل الفترات"
+
+#: registration/templatetags/ui.py
+msgid "One month"
+msgstr "شهر واحد"
+
+#: registration/templatetags/ui.py
+msgid "Bar"
+msgstr "أعمدة"
+
+#: registration/templatetags/ui.py
+msgid "Pie"
+msgstr "دائري"
+
+#: registration/templatetags/ui.py
+msgid "Line"
+msgstr "خطي"
+
+#: registration/templatetags/ui.py
+msgid "By"
+msgstr "حسب"
+
+#: registration/templatetags/ui.py
+msgid "Day"
+msgstr "اليوم"
+
+#: registration/templatetags/ui.py
+msgid "Week"
+msgstr "الأسبوع"
+
+#: registration/templatetags/ui.py
+msgid "Week of {}"
+msgstr "أسبوع {}"
+
+#: registration/templatetags/ui.py
+msgid "{} more"
+msgstr "{} أخرى"
+
+#: registration/templatetags/ui.py
+msgid "Show {} more"
+msgstr "عرض {} أخرى"
+
+#: registration/templatetags/ui.py
+msgid "No expenses match these filters."
+msgstr "لا توجد مصروفات تطابق هذه التصفية."
+
+#: registration/templatetags/ui.py
+msgid "Remove filter {}"
+msgstr "إزالة التصفية {}"
+
+#: registration/templatetags/ui.py
+msgid "Period"
+msgstr "الفترة"
+
+#: registration/templatetags/ui.py
+msgid "from {}"
+msgstr "من {}"
+
+#: registration/templatetags/ui.py
+msgid "Line chart. Use the arrow keys to read values."
+msgstr "رسم بياني خطي. استخدم مفاتيح الأسهم لقراءة القيم."
+
+#: registration/templatetags/ui.py
+msgid "Pie chart. Its values are listed next to it."
+msgstr "رسم بياني دائري. قيمه مدرجة بجانبه."
+
+#: registration/templatetags/ui.py
+msgid "Quarter"
+msgstr "الربع"
+
+#: debts/templates/debts/list.html registration/templates/home.html
+#: registration/templatetags/ui.py
+msgid "Year"
+msgstr "السنة"
+
+#: registration/templatetags/ui.py
+msgid "Weekday"
+msgstr "يوم الأسبوع"
+
+#: registration/templatetags/ui.py
+msgid "Size"
+msgstr "الحجم"
+
+#: registration/templatetags/ui.py
+msgid "No name"
+msgstr "بلا اسم"
+
+#: registration/templatetags/ui.py
+msgid "Q{} {}"
+msgstr "الربع {} {}"
+
+#: registration/templatetags/ui.py
+msgid "Under 20"
+msgstr "أقل من 20"
+
+#: registration/templatetags/ui.py
+msgid "20 to 50"
+msgstr "من 20 إلى 50"
+
+#: registration/templatetags/ui.py
+msgid "50 to 100"
+msgstr "من 50 إلى 100"
+
+#: registration/templatetags/ui.py
+msgid "Over 100"
+msgstr "أكثر من 100"
+
+#: registration/templatetags/ui.py
+msgid "Pivot table"
+msgstr "الجدول المحوري"
+
+#: registration/templatetags/ui.py
+msgid "Reset"
+msgstr "إعادة الضبط"
+
+#: registration/templatetags/ui.py
+msgid "Swap"
+msgstr "تبديل"
+
+#: registration/templatetags/ui.py
+msgid "Table"
+msgstr "جدول"
+
+#: registration/templatetags/ui.py
+msgid "Heatmap"
+msgstr "خريطة حرارية"
+
+#: registration/templatetags/ui.py
+msgid "Fields"
+msgstr "الحقول"
+
+#: registration/templatetags/ui.py
+msgid "Rows"
+msgstr "الصفوف"
+
+#: registration/templatetags/ui.py
+msgid "Columns"
+msgstr "الأعمدة"
+
+#: registration/templatetags/ui.py
+msgctxt "pivot table: which calculation to show"
+msgid "Show"
+msgstr "عرض"
+
+#: registration/templatetags/ui.py
+msgid "Not used"
+msgstr "غير مستخدم"
+
+#: registration/templatetags/ui.py
+msgid "Drop a field here"
+msgstr "أفلت حقلًا هنا"
+
+#: registration/templatetags/ui.py
+msgid "All fields are in use"
+msgstr "كل الحقول مستخدمة"
+
+#: registration/templatetags/ui.py
+msgid "filtered"
+msgstr "مصفّى"
+
+#: registration/templatetags/ui.py
+msgid "{}, in {}. Open options"
+msgstr "{}، في {}. فتح الخيارات"
+
+#: registration/templatetags/ui.py
+msgid "Show {}. Change"
+msgstr "عرض {}. تغيير"
+
+#: registration/templatetags/ui.py
+msgid "Place in"
+msgstr "ضعه في"
+
+#: registration/templatetags/ui.py
+msgid "Include"
+msgstr "تضمين"
+
+#: registration/templatetags/ui.py
+msgid "All"
+msgstr "الكل"
+
+#: registration/templatetags/ui.py
+msgid "None"
+msgstr "لا شيء"
+
+#: registration/templatetags/ui.py
+msgid "Only"
+msgstr "فقط"
+
+#: registration/templatetags/ui.py
+msgid "Find a value"
+msgstr "ابحث عن قيمة"
+
+#: registration/templatetags/ui.py
+msgid "Move earlier"
+msgstr "تقديم"
+
+#: registration/templatetags/ui.py
+msgid "Move later"
+msgstr "تأخير"
+
+#: registration/templatetags/ui.py
+msgid "Sum"
+msgstr "المجموع"
+
+#: registration/templatetags/ui.py
+msgid "Count"
+msgstr "العدد"
+
+#: registration/templatetags/ui.py
+msgid "Average"
+msgstr "المتوسط"
+
+#: registration/templatetags/ui.py
+msgid "Median"
+msgstr "الوسيط"
+
+#: registration/templatetags/ui.py
+msgid "Lowest"
+msgstr "الأدنى"
+
+#: registration/templatetags/ui.py
+msgid "Highest"
+msgstr "الأعلى"
+
+#: registration/templatetags/ui.py
+msgid "% of total"
+msgstr "% من المجموع"
+
+#: registration/templatetags/ui.py
+msgid "% of row"
+msgstr "% من الصف"
+
+#: registration/templatetags/ui.py
+msgid "% of column"
+msgstr "% من العمود"
+
+#: registration/templatetags/ui.py
+msgid "Sort rows by total"
+msgstr "ترتيب الصفوف حسب المجموع"
+
+#: registration/templatetags/ui.py
+msgid "Sort columns by total"
+msgstr "ترتيب الأعمدة حسب المجموع"
+
+#: registration/templatetags/ui.py
+msgid ""
+"That is {} cells. Take a field out of Rows or Columns, or filter one, to see"
+" a table."
+msgstr ""
+"هذا {} خلية. أزل حقلًا من الصفوف أو الأعمدة، أو صفِّ أحدها، لعرض الجدول."
+
+#: registration/templatetags/ui.py
+msgid "Showing the 8 largest rows."
+msgstr "تُعرض أكبر 8 صفوف."
+
+#: registration/templatetags/ui.py
+msgid "Pivot table results"
+msgstr "نتائج الجدول المحوري"
+
+#: registration/templatetags/ui.py
+msgid "All expenses"
+msgstr "كل المصروفات"
+
+#: registration/templatetags/ui.py
+msgid "{} forecast"
+msgstr "توقعات {}"
+
+#: registration/templatetags/ui.py
+msgid "3 months"
+msgstr "3 أشهر"
+
+#: registration/templatetags/ui.py
+msgid "6 months"
+msgstr "6 أشهر"
+
+#: registration/templatetags/ui.py
+msgid "12 months"
+msgstr "12 شهرًا"
+
+#: registration/templatetags/ui.py
+msgid "No completed months with spending"
+msgstr "لا توجد أشهر مكتملة فيها مصروفات"
+
+#: debts/templates/debts/_badge.html registration/templatetags/ui.py
+msgid "On target"
+msgstr "على المسار"
+
+#: registration/templatetags/ui.py
+msgid "{} ahead"
+msgstr "متقدم بـ {}"
+
+#: registration/templatetags/ui.py
+msgid "{} behind"
+msgstr "متأخر بـ {}"
+
+#: registration/templatetags/ui.py
+msgid "{} left"
+msgstr "المتبقي {}"
+
+#: registration/templatetags/ui.py
+msgid "Enter a payment up to {}"
+msgstr "أدخل دفعة لا تتجاوز {}"
+
+#: registration/templatetags/ui.py
+msgid "Payments left: {}"
+msgstr "الدفعات المتبقية: {}"
+
+#: registration/templates/_account.html registration/templatetags/ui.py
+msgid "Hide debt amounts"
+msgstr "إخفاء مبالغ الديون"
+
+#: registration/templatetags/ui.py
+msgid "Show debt amounts"
+msgstr "إظهار مبالغ الديون"
+
+#: debts/templates/debts/debt_form.html
+msgid "More details"
+msgstr "تفاصيل إضافية"
+
+#: debts/templates/debts/debt_form.html
+#: debts/templates/debts/payment_form.html
+#: expenses/templates/expenses/expense_form.html
+msgid "Save"
+msgstr "حفظ"
+
+#: debts/templates/debts/list.html
+msgid "Payments left"
+msgstr "الدفعات المتبقية"
+
+#: debts/templates/debts/list.html
+msgid "Each month"
+msgstr "كل شهر"
+
+#: debts/templates/debts/list.html
+msgid "Debt-free"
+msgstr "بلا ديون"
+
+#: debts/templates/debts/list.html
+msgid "from now"
+msgstr "من الآن"
+
+#: debts/templates/debts/list.html
+msgid "When each debt ends"
+msgstr "متى ينتهي كل دين"
+
+#: debts/templates/debts/list.html
+#, python-format
+msgid "%(count)s payment"
+msgid_plural "%(count)s payments"
+msgstr[0] "%(count)s دفعة"
+msgstr[1] "دفعة واحدة"
+msgstr[2] "دفعتان"
+msgstr[3] "%(count)s دفعات"
+msgstr[4] "%(count)s دفعة"
+msgstr[5] "%(count)s دفعة"
+
+#: debts/templates/debts/list.html
+msgid "No monthly payment"
+msgstr "بلا دفعة شهرية"
+
+#: debts/templates/debts/list.html
+#, python-format
+msgid "%(amount)s a month"
+msgstr "%(amount)s شهريًا"
+
+#: debts/templates/debts/list.html
+msgid "Money left"
+msgstr "المبلغ المتبقي"
+
+#: debts/templates/debts/list.html
+msgid "Time left"
+msgstr "الوقت المتبقي"
+
+#: debts/templates/debts/list.html
+msgid "Finishes"
+msgstr "ينتهي في"
+
+#: debts/templates/debts/list.html
+#, python-format
+msgid "%(amount)s paid"
+msgstr "المدفوع %(amount)s"
+
+#: debts/templates/debts/list.html
+msgid "Schedule"
+msgstr "جدول السداد"
+
+#: debts/templates/debts/list.html
+msgid "Due"
+msgstr "مستحق"
+
+#: debts/templates/debts/list.html
+msgid "Paid"
+msgstr "مدفوع"
+
+#: debts/templates/debts/list.html
+msgid "Status"
+msgstr "الحالة"
+
+#: debts/templates/debts/list.html
+msgid "Part paid"
+msgstr "مدفوع جزئيًا"
+
+#: debts/templates/debts/list.html
+msgid "Upcoming"
+msgstr "قادم"
+
+#: debts/templates/debts/list.html
+msgid "Payment history"
+msgstr "سجل الدفعات"
+
+#: debts/templates/debts/payment_form.html
+msgid "Debt"
+msgstr "الدين"
+
+#: debts/templates/debts/_badge.html
+#, python-format
+msgid "%(amount)s ahead"
+msgstr "متقدم بـ %(amount)s"
+
+#: debts/templates/debts/_badge.html
+#, python-format
+msgid "%(amount)s behind"
+msgstr "متأخر بـ %(amount)s"
+
+#: debts/templates/debts/_time.html
+#, python-format
+msgid "%(count)s year"
+msgid_plural "%(count)s years"
+msgstr[0] "%(count)s سنة"
+msgstr[1] "سنة واحدة"
+msgstr[2] "سنتان"
+msgstr[3] "%(count)s سنوات"
+msgstr[4] "%(count)s سنة"
+msgstr[5] "%(count)s سنة"
+
+#: debts/templates/debts/_time.html
+#, python-format
+msgid "%(count)s month"
+msgid_plural "%(count)s months"
+msgstr[0] "%(count)s شهر"
+msgstr[1] "شهر واحد"
+msgstr[2] "شهران"
+msgstr[3] "%(count)s أشهر"
+msgstr[4] "%(count)s شهرًا"
+msgstr[5] "%(count)s شهر"
+
+#: expenses/templates/expenses/insights.html registration/templates/base.html
+#: registration/templates/home.html
+msgid "Insights"
+msgstr "التحليلات"
+
+#: expenses/templates/expenses/insights.html
+msgid ""
+"The pivot table needs JavaScript. Your expenses are listed on the Expenses "
+"page."
+msgstr ""
+"يحتاج الجدول المحوري إلى جافا سكريبت. مصروفاتك مدرجة في صفحة المصروفات."
+
+#: expenses/templates/expenses/insights.html
+msgid "Add an expense to see insights."
+msgstr "أضف مصروفًا لعرض التحليلات."
+
+#: expenses/templates/expenses/month.html
+#, python-format
+msgid "Budgets in %(month)s"
+msgstr "ميزانيات %(month)s"
+
+#: registration/templates/base.html registration/templates/home.html
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#: registration/templates/base.html registration/templates/savings_goals.html
+msgid "Savings"
+msgstr "المدخرات"
+
+#: registration/templates/home.html
+msgid "Welcome to Daftar"
+msgstr "مرحبًا بك في دفتر"
+
+#: registration/templates/home.html
+msgid "Add an expense, a debt or a savings goal and it shows up here"
+msgstr "أضف مصروفًا أو دينًا أو هدف ادخار ليظهر هنا"
+
+#: registration/templates/home.html registration/templates/savings_goals.html
+msgid "New goal"
+msgstr "هدف جديد"
+
+#: registration/templates/home.html
+msgctxt "amount left to pay"
+msgid "left"
+msgstr "متبقٍ"
+
+#: registration/templates/home.html
+msgid "Spending"
+msgstr "الإنفاق"
+
+#: registration/templates/home.html
+#, python-format
+msgid "vs the same days in %(month)s"
+msgstr "مقارنة بالأيام نفسها من %(month)s"
+
+#: registration/templates/home.html
+#, python-format
+msgid "%(month)s by category"
+msgstr "%(month)s حسب الفئة"
+
+#: registration/templates/home.html
+msgid "Recent expenses"
+msgstr "أحدث المصروفات"
+
+#: registration/templates/home.html
+msgid "View all"
+msgstr "عرض الكل"
+
+#: registration/templates/home.html
+msgid "Nothing recorded this month yet."
+msgstr "لا شيء مسجل هذا الشهر بعد."
+
+#: registration/templates/savings_goals.html
+#, python-format
+msgid "%(percentage)s%% of %(amount)s"
+msgstr "%(percentage)s%% من %(amount)s"
+
+#: registration/templates/savings_goals.html
+msgid "Add savings"
+msgstr "إضافة مدخرات"
+
+#: registration/templates/savings_goals.html
+msgid "Sort, filter or delete goals"
+msgstr "ترتيب الأهداف أو تصفيتها أو حذفها"
+
+#: registration/templates/_account.html
+msgid "Account"
+msgstr "الحساب"

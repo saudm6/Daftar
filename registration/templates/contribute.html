@@ -10,8 +10,9 @@
     <p>{% trans "Log a deposit or withdrawal against one of your goals" %}</p>
 </div>
 
-<div class="card">
+<div class="card sheet">
     {% if goals %}
+    <h2>{% trans "Add a transaction" %}</h2>
     <p class="note">{% blocktrans %}Choose <strong>Withdrawal</strong> to subtract money from a goal.{% endblocktrans %}</p>
     <form method="post">
         {% csrf_token %}

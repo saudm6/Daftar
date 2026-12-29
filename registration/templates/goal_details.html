@@ -24,7 +24,7 @@
 
 <div class="card balance">
     <div class="label">{% trans "Net saved" %}</div>
-    <div class="figure num"><bdi dir="ltr"><span class="unit">{% rial %}</span>{{ total_contributed|floatformat:"2g" }}</bdi></div>
+    <div class="figure">{{ total_contributed|money }}</div>
     <div class="progress-track" role="img" aria-label="{% blocktrans with name=goal.name %}{{ percentage }}% of {{ name }} saved{% endblocktrans %}">
         <div class="progress-fill" style="width: {{ percentage }}%;"></div>
     </div>

@@ -32,3 +32,15 @@ def rial_text(value):
     text = re.sub(r'([+−-]?[\d,]+(?:\.\d+)?)\s+OMR\b', lambda m: (f'<bdi dir="ltr">{icon} {m.group(1)}</bdi>' if get_language_bidi()
                               else f'{icon} {m.group(1)}'), text)
     return mark_safe(re.sub(r'\bOMR\b', lambda m: icon, text))
+
+
+@register.filter
+def card_money(value):
+    """For the narrow debt cards: from 10,000 up, whole rials."""
+    return money(value, '0g') if value >= 10000 else short_money(value)
+
+
+@register.filter
+def short_money(value):
+    """Like money, without the decimals of a whole amount."""
+    return money(value, '-2g')

@@ -11,7 +11,8 @@ from django.utils.translation import gettext as _
 
 from .forms import DebtForm, PaymentForm
 from .models import Debt, Payment
-from .summary import debt_summary, with_balance
+from .plan import add_months
+from .summary import debt_summary, timeline, with_balance
 
 
 def _owned_debt(request, debt_id):
@@ -24,18 +25,43 @@ def _owned_payment(request, payment_id):
 
 @login_required(login_url='login')
 def debt_list(request):
-    return render(request, 'debts/list.html', {'summary': debt_summary(request.user)})
+    summary = debt_summary(request.user)
+    first = (summary['open'] + summary['settled'])[:1]
+    return _debts_page(request, summary, first[0] if first else None)
 
 
 @login_required(login_url='login')
 def debt_details(request, debt_id):
-    debt = with_balance(_owned_debt(request, debt_id))
-    return render(request, 'debts/details.html', {'debt': debt, 'payments': debt.payments.select_related('expense')})
+    return _debts_page(request, debt_summary(request.user), with_balance(_owned_debt(request, debt_id)), chosen=True)
+
+
+def _debts_page(request, summary, debt, chosen=False):
+    """Every debt, with one of them open below: its balance, schedule and payments."""
+    today = timezone.localdate()
+    schedule = year = None
+    if debt and debt.plan:
+        years = debt.plan.years
+        try:
+            year = int(request.GET.get('year', today.year))
+        except ValueError:
+            year = today.year
+        year = min(max(year, years[0]), years[-1])
+        schedule = debt.plan.schedule(year)
+    return render(request, 'debts/list.html', {
+        'summary': summary,
+        'timeline': timeline(summary['open'], today),
+        'debt': debt,
+        'chosen': chosen,
+        'payments': list(debt.payments.select_related('expense')) if debt else [],
+        'schedule': schedule,
+        'year': year,
+    })
 
 
 @login_required(login_url='login')
 def add_debt(request):
-    form = DebtForm(request.POST or None, user=request.user, initial={'borrowed_on': timezone.localdate()})
+    form = DebtForm(request.POST or None, user=request.user, initial={
+        'borrowed_on': timezone.localdate(), 'first_payment_on': add_months(timezone.localdate(), 1)})
     with transaction.atomic():
         debt = form.save() if form.is_valid() else None
     if debt:
@@ -75,9 +101,31 @@ def delete_debt(request, debt_id):
 
 
 @login_required(login_url='login')
+def record_payment(request):
+    """From Overview, where no debt is chosen yet: open the form for the one that needs it most."""
+    open_debts = debt_summary(request.user)['open']
+    if not open_debts:
+        messages.info(request, _('No open debts to pay.'))
+        return redirect('debts')
+    behind = [d for d in open_debts if d.plan and d.plan.status == 'behind']
+    return redirect('add_payment', ([d for d in open_debts if d.days_overdue] or behind or open_debts)[0].id)
+
+
+def _suggested_payment(debt):
+    """What it takes to be on target again, or the usual monthly amount."""
+    if debt.due_date and debt.due_date <= timezone.localdate():
+        return debt.left or None
+    if not debt.plan or not debt.left:
+        return None
+    missing = debt.plan.difference if debt.plan.status == 'behind' else 0
+    return min(debt.left, missing or debt.plan.monthly)
+
+
+@login_required(login_url='login')
 def add_payment(request, debt_id):
-    debt = _owned_debt(request, debt_id)
-    form = PaymentForm(request.POST or None, debt=debt, initial={'paid_on': timezone.localdate()})
+    debt = with_balance(_owned_debt(request, debt_id))
+    form = PaymentForm(request.POST or None, debt=debt, initial={
+        'paid_on': timezone.localdate(), 'amount': _suggested_payment(debt)})
     # Check what is left and save under one write lock, so a double-click can't pay twice
     with transaction.atomic():
         payment = form.save() if form.is_valid() else None
@@ -88,7 +136,8 @@ def add_payment(request, debt_id):
         status = _('Paid off.') if not left else _('%(amount)s OMR left.') % {'amount': floatformat(left, '2g')}
         messages.success(request, f'{paid} {status}')
         return redirect('debt_details', debt.id)
-    return render(request, 'debts/payment_form.html', {'form': form, 'debt': with_balance(debt)})
+    return render(request, 'debts/payment_form.html', {
+        'form': form, 'debt': debt, 'open_debts': debt_summary(request.user)['open']})
 
 
 @login_required(login_url='login')

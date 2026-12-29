@@ -1,5 +1,6 @@
 {% load i18n %}
 {% load currency %}
+{% load ui %}
 {% load static %}
 <!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as BIDI %}
@@ -7,77 +8,39 @@
 <head>
     <link rel="icon" type="image/svg+xml" href="{% static 'registration/images/favicon.svg' %}">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{% block title %}{% trans "Daftar" %}{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+    {% include '_fonts.html' %}
     <link rel="stylesheet" href="{% static 'registration/css/style.css' %}">
+    <noscript><style>[data-hide-debts], [data-trend-switch], #pivot, #forecast { display: none !important; }</style></noscript>
+    <script>try { if (localStorage.getItem('hide-debts')) document.documentElement.classList.add('hide-debts'); } catch (e) {}</script>
 </head>
-<body>
+<body class="app">
     <a class="skip-link" href="#main-content">{% trans "Skip to content" %}</a>
     {% with page=request.resolver_match.url_name %}
-    <nav class="app-nav" aria-label="{% trans 'Main navigation' %}">
-        <div class="app-nav-inner">
-            <a href="{% url 'home' %}" class="brand">{% include '_mark.html' %}{% trans "Daftar" %}</a>
-            <button type="button" class="menu-button" aria-label="{% trans 'Toggle navigation' %}" aria-expanded="false" aria-controls="nav-links">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button>
-            <div class="links" id="nav-links">
-                <a href="{% url 'home' %}"{% if page == 'home' %} aria-current="page"{% endif %}>{% trans "Home" %}</a>
-                <a href="{% url 'expenses' %}"{% if page == 'expenses' or page == 'add_expense' or page == 'edit_expense' or page == 'delete_expense' or page == 'budgets' %} aria-current="page"{% endif %}>{% trans "Expenses" %}</a>
-                <a href="{% url 'debts' %}"{% if page in 'debts add_debt debt_details edit_debt delete_debt add_payment edit_payment delete_payment' %} aria-current="page"{% endif %}>{% trans "Debts" %}</a>
-                <a href="{% url 'manage_savings_goal' %}"{% if page == 'manage_savings_goal' or page == 'goal_details' %} aria-current="page"{% endif %}>{% trans "Goals" %}</a>
-                <a href="{% url 'manage_wishlist' %}"{% if page == 'manage_wishlist' or page == 'start_saving_for_wishlist_item' %} aria-current="page"{% endif %}>{% trans "Wishlist" %}</a>
-                <a href="{% url 'contribute' %}"{% if page == 'contribute' %} aria-current="page"{% endif %}>{% trans "Transactions" %}</a>
-                <a href="{% url 'preferences' %}"{% if page == 'preferences' %} aria-current="page"{% endif %}>{% trans "Settings" %}</a>
-                <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit" class="logout">{% trans "Log out" %}</button></form>
-                {% include '_language.html' %}
-            </div>
-        </div>
-    </nav>
+    <aside class="sidebar">
+        <a href="{% url 'home' %}" class="logo" aria-label="{% trans 'Daftar' %}">{% include '_mark.html' %}</a>
+        <nav aria-label="{% trans 'Main navigation' %}">
+            <a href="{% url 'home' %}"{% if page == 'home' %} aria-current="page"{% endif %}>{% icon 'overview' %}{% trans "Overview" %}</a>
+            <a href="{% url 'expenses' %}"{% if page == 'expenses' or page == 'add_expense' or page == 'edit_expense' or page == 'delete_expense' or page == 'budgets' %} aria-current="page"{% endif %}>{% icon 'expenses' %}{% trans "Expenses" %}</a>
+            <a href="{% url 'insights' %}"{% if page == 'insights' %} aria-current="page"{% endif %}>{% icon 'insights' %}{% trans "Insights" %}</a>
+            <a href="{% url 'debts' %}"{% if page in 'debts add_debt debt_details edit_debt delete_debt add_payment edit_payment delete_payment' %} aria-current="page"{% endif %}>{% icon 'debts' %}{% trans "Debts" %}</a>
+            <a href="{% url 'manage_savings_goal' %}"{% if page in 'manage_savings_goal goal_details contribute edit_transaction delete_transaction delete_goals manage_wishlist start_saving_for_wishlist_item delete_wishlist_items' %} aria-current="page"{% endif %}>{% icon 'savings' %}{% trans "Savings" %}</a>
+        </nav>
+    </aside>
     {% endwith %}
-    <main class="page" id="main-content">
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}" role="status">{{ message|rial_text }}</div>
-        {% endfor %}
-        {% block content %}{% endblock %}
-    </main>
-    <script>
-    // Put the cursor on the first field that needs fixing
-    document.querySelectorAll('[aria-invalid="true"]').forEach(function (input) {
-        var list = input.parentNode.querySelector('.errorlist');
-        if (!list) return;
-        list.id = list.id || input.id + '_error';
-        input.setAttribute('aria-describedby', list.id);
-    });
-    var invalid = document.querySelector('[aria-invalid="true"]');
-    if (invalid) invalid.focus();
-    // A double tap must not record the same money twice
-    document.addEventListener('submit', function (event) {
-        var form = event.target;
-        if (form.method !== 'post') return;
-        if (form.dataset.sent) { event.preventDefault(); return; }
-        form.dataset.sent = '1';
-    });
-    window.addEventListener('pageshow', function () {
-        document.querySelectorAll('form[data-sent]').forEach(function (form) { delete form.dataset.sent; });
-    });
-    document.querySelector('.menu-button').addEventListener('click', function () {
-        var open = document.getElementById('nav-links').classList.toggle('open');
-        this.setAttribute('aria-expanded', open);
-    });
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            var links = document.getElementById('nav-links');
-            if (links.classList.contains('open')) {
-                links.classList.remove('open');
-                var button = document.querySelector('.menu-button');
-                button.setAttribute('aria-expanded', 'false');
-                button.focus();
-            }
-        }
-    });
-    </script>
+    <div class="surface">
+        <header class="topbar"><a href="{% url 'home' %}" class="wordmark">{% trans "Daftar" %}</a>{% include '_account.html' %}</header>
+        <main id="main-content">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="status">{{ message|rial_text }}</div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <dialog id="modal"></dialog>
+    {% ui_text %}
+    <script src="{% static 'registration/js/ui.js' %}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,83 +1,104 @@
 {% extends 'base.html' %}
 {% load i18n %}
+{% load l10n %}
 {% load currency %}
+{% load ui %}
 
-{% block title %}{% trans "Debts" %} · {% trans "Daftar" %}{% endblock %}
+{% block title %}{% if chosen %}{{ debt.lender }}{% else %}{% trans "Debts" %}{% endif %} · {% trans "Daftar" %}{% endblock %}
 
 {% block content %}
-<div class="page-header dashboard-header">
-    <div>
-        <h1>{% trans "Debts" %}</h1>
-        <p>{% trans "What you owe, and what you have paid back" %}</p>
-    </div>
-    <div class="page-actions">
-        <a href="{% url 'add_debt' %}" class="btn">{% trans "Add debt" %}</a>
-    </div>
+<div class="page-head">
+    <h1>{% trans "Debts" %}</h1>
+    <div class="actions"><a href="{% url 'add_debt' %}" class="btn btn-secondary" data-modal>{% icon 'add' %}{% trans "Add debt" %}</a></div>
 </div>
 
-{% if not summary.open and not summary.settled %}
-    <div class="card"><div class="empty-state">{% trans "No debts recorded" %}. <a href="{% url 'add_debt' %}">{% trans "Add debt" %}</a></div></div>
+{% if not debt %}
+<section class="card empty-state">{% trans "No debts recorded" %}. <a href="{% url 'add_debt' %}" data-modal>{% trans "Add debt" %}</a></section>
 {% else %}
-    <div class="cover">
-        <div class="label">{% trans "You owe" %} {% include "_reveal.html" %}</div>
-        <div class="figure num masked"><bdi dir="ltr"><span class="unit">{% rial %}</span>{{ summary.owed|floatformat:"2g" }}</bdi></div>
-        {% if summary.open %}
-            <div class="sub">{% blocktrans count count=summary.open|length %}Across {{ count }} open debt{% plural %}Across {{ count }} open debts{% endblocktrans %}</div>
-            <div class="progress-track" role="img" aria-label="{% blocktrans with percentage=summary.percentage %}{{ percentage }}% paid back{% endblocktrans %}">
-                <div class="progress-fill" style="width: {{ summary.percentage }}%;"></div>
-            </div>
-        {% else %}
-            <div class="sub">{% trans "Everything is paid off" %}</div>
-        {% endif %}
-    </div>
+{% if summary.open %}
+<div class="summary">
+    <div class="fact"><small>{% trans "Left to pay" %}</small><b class="secret">{{ summary.owed|money }}</b></div>
+    {% if summary.monthly %}
+    <div class="fact"><small>{% trans "Payments left" %}</small><b>{{ summary.payments_left }}</b></div>
+    <div class="fact"><small>{% trans "Each month" %}</small><b class="secret">{{ summary.monthly|money }}</b></div>
+    {% endif %}
+    {% if summary.debt_free %}<div class="fact"><small>{% trans "Debt-free" %}</small><b>{{ summary.debt_free|date:"M Y" }}</b><small>{% include 'debts/_time.html' with months=summary.months_left %} {% trans "from now" %}</small></div>{% endif %}
+</div>
+{% endif %}
 
-    {% if summary.open %}
-    <div class="card">
-        <h2 class="card-title">{% trans "Open debts" %}</h2>
-        <ul class="rows">
-            {% for debt in summary.open %}
-            <li class="row">
-                <div class="row-main">
-                    <div class="row-detail">
-                        <div class="row-name"><bdi>{{ debt.lender }}</bdi>{% if debt.note %}<span class="meta"><bdi>{{ debt.note }}</bdi></span>{% endif %}</div>
-                        <div class="meta">
-                            {% if debt.days_overdue %}<span class="negative">{% blocktrans count count=debt.days_overdue %}{{ count }} day overdue{% plural %}{{ count }} days overdue{% endblocktrans %}</span>
-                            {% elif debt.due_date %}{% blocktrans with date=debt.due_date|date:"j M Y" %}Due {{ date }}{% endblocktrans %}
-                            {% else %}{% trans "No due date" %}{% endif %}
-                        </div>
-                        <div class="progress-track" role="img" aria-label="{% blocktrans with percentage=debt.percentage %}{{ percentage }}% paid back{% endblocktrans %}">
-                            <div class="progress-fill" style="width: {{ debt.percentage }}%;"></div>
-                        </div>
-                        <div class="meta masked">{% blocktrans with left=debt.left|money total=debt.amount|money %}{{ left }} left of {{ total }}{% endblocktrans %}</div>
+<div class="stack">
+    {% if timeline %}
+    <section class="card">
+        <h2 class="heading">{% trans "When each debt ends" %}</h2>
+        <div class="timeline">
+            {% for lane in timeline.lanes %}
+            <a href="{% url 'debt_details' lane.debt.id %}"{% if lane.debt.id == debt.id %} aria-current="true"{% endif %}>
+                <span class="debt-name">{% icon lane.debt.symbol %}<span><b><bdi>{{ lane.debt.lender }}</bdi></b><small>{{ lane.debt.get_kind_display }}</small></span></span>
+                <span class="lane">{% if lane.width %}<i class="now" style="inset-inline-start: {{ timeline.now|unlocalize }}%"></i><i class="span" style="inset-inline-start: {{ lane.left|unlocalize }}%; width: {{ lane.width|unlocalize }}%"><i style="width: {{ lane.debt.percentage }}%"></i></i>{% endif %}</span>
+                <span class="ends"><b class="secret">{% blocktrans with amount=lane.debt.left|short_money %}{{ amount }} left{% endblocktrans %}</b><small>{% if lane.debt.days_overdue %}{% blocktrans count count=lane.debt.days_overdue %}{{ count }} day overdue{% plural %}{{ count }} days overdue{% endblocktrans %}{% elif lane.debt.plan %}{% blocktrans count count=lane.debt.plan.payments_left %}{{ count }} payment{% plural %}{{ count }} payments{% endblocktrans %} · {% include 'debts/_time.html' with months=lane.debt.plan.months_left %}{% else %}{% trans "No monthly payment" %}{% endif %}</small></span>
+            </a>
+            {% endfor %}
+            <div class="years" aria-hidden="true"><span></span><span class="lane">{% for tick in timeline.years %}<small style="inset-inline-start: {{ tick.at|unlocalize }}%">{{ tick.year|unlocalize }}</small>{% endfor %}</span><span></span></div>
+        </div>
+    </section>
+    {% elif summary.open|length > 1 %}
+    <section class="card">
+        <h2 class="heading">{% trans "Open debts" %}</h2>
+        <div class="timeline plain">{% for other in summary.open %}<a href="{% url 'debt_details' other.id %}"{% if other.id == debt.id %} aria-current="true"{% endif %}>
+            <span class="debt-name">{% icon other.symbol %}<span><b><bdi>{{ other.lender }}</bdi></b><small>{{ other.get_kind_display }}</small></span></span>
+            <span class="ends"><b class="secret">{% blocktrans with amount=other.left|short_money %}{{ amount }} left{% endblocktrans %}</b></span></a>{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <div class="grid">
+        <div class="stack">
+            <section class="card">
+                <div class="between heading">
+                    <div class="debt-name large">{% icon debt.symbol %}<span><h2><bdi>{{ debt.lender }}</bdi></h2><small>{{ debt.get_kind_display }}{% if debt.plan %} · <span class="secret">{% blocktrans with amount=debt.plan.monthly|short_money %}{{ amount }} a month{% endblocktrans %}</span>{% endif %}{% if debt.due_date %} · {% blocktrans with date=debt.due_date|date:"j M Y" %}Due {{ date }}{% endblocktrans %}{% endif %}{% if debt.note %} · <bdi>{{ debt.note }}</bdi>{% endif %}</small></span></div>
+                    <div class="actions">
+                        <a class="link" href="{% url 'edit_debt' debt.id %}" data-modal aria-label="{% trans 'Edit debt' %}">{% trans "Edit" %}</a>
+                        {% if debt.left %}<a href="{% url 'add_payment' debt.id %}" class="btn" data-modal>{% icon 'add' %}{% trans "Record payment" %}</a>{% endif %}
                     </div>
                 </div>
-                <div class="row-actions">
-                    <a href="{% url 'add_payment' debt.id %}" class="btn btn-secondary btn-sm" aria-label="{% blocktrans with lender=debt.lender %}Record a payment to {{ lender }}{% endblocktrans %}">{% trans "Record payment" %}</a>
-                    <a href="{% url 'debt_details' debt.id %}" class="btn btn-secondary btn-sm" aria-label="{% blocktrans with name=debt.lender %}Details of {{ name }}{% endblocktrans %}">{% trans "Details" %}</a>
+                <div class="facts">
+                    <div class="fact"><small>{% trans "Money left" %}</small><b class="secret">{{ debt.left|money }}</b></div>
+                    {% if debt.plan and debt.left %}
+                    <div class="fact"><small>{% trans "Payments left" %}</small><b>{{ debt.plan.payments_left }}</b></div>
+                    <div class="fact"><small>{% trans "Time left" %}</small><b>{% include 'debts/_time.html' with months=debt.plan.months_left %}</b></div>
+                    <div class="fact"><small>{% trans "Finishes" %}</small><b>{{ debt.plan.finish|date:"M Y" }}</b></div>
+                    {% endif %}
                 </div>
-            </li>
-            {% endfor %}
-        </ul>
+                <div class="between paid-line"><span class="secret">{% blocktrans with amount=debt.paid_amount|short_money %}{{ amount }} paid{% endblocktrans %}</span>{% include 'debts/_badge.html' %}</div>
+                <div class="track due" role="img" aria-label="{% blocktrans with percentage=debt.percentage %}{{ percentage }}% paid back{% endblocktrans %}"><span style="width: {{ debt.percentage }}%"></span>{% if debt.plan and debt.left %}<i style="inset-inline-start: {{ debt.plan.due_percentage|unlocalize }}%"></i>{% endif %}</div>
+            </section>
+            {% if schedule is not None %}
+            <section class="card" id="schedule">
+                <div class="between heading"><h2>{% trans "Schedule" %}</h2>
+                    {% if debt.plan.years|length > 1 %}<form method="get" action="{% url 'debt_details' debt.id %}#schedule"><select name="year" aria-label="{% trans 'Year' %}" data-submit>{% for choice in debt.plan.years %}<option value="{{ choice|unlocalize }}"{% if choice == year %} selected{% endif %}>{{ choice|unlocalize }}</option>{% endfor %}</select><noscript><button class="btn btn-secondary">{% trans "Apply" %}</button></noscript></form>
+                    {% else %}<small>{{ year|unlocalize }}</small>{% endif %}
+                </div>
+                <div class="scroll"><table>
+                    <thead><tr><th>{% trans "Due" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Status" %}</th></tr></thead>
+                    <tbody>{% for row in schedule %}<tr><td>{{ row.due_on|date:"j M Y" }}</td><td class="secret">{{ row.amount|floatformat:"2g" }}</td><td class="secret">{{ row.paid|floatformat:"2g" }}</td><td>{% if row.status == 'paid' %}{% trans "Paid" %}{% elif row.status == 'due' %}{% trans "Due" %}{% elif row.status == 'part' %}{% trans "Part paid" %}{% else %}{% trans "Upcoming" %}{% endif %}</td></tr>{% endfor %}</tbody>
+                </table></div>
+            </section>
+            {% endif %}
+        </div>
+        <section class="card">
+            <div class="between heading"><h2>{% trans "Payment history" %}</h2><span class="muted">{{ payments|length }}</span></div>
+            {% for payment in payments|slice:":8" %}{% include 'debts/_payment.html' %}{% empty %}<p class="muted">{% trans "No payments yet" %}</p>{% endfor %}
+            {% if payments|length > 8 %}<details class="more"><summary class="btn btn-secondary">{% blocktrans with total_count=payments|length %}Show all {{ total_count }}{% endblocktrans %}</summary>{% for payment in payments|slice:"8:" %}{% include 'debts/_payment.html' %}{% endfor %}</details>{% endif %}
+        </section>
     </div>
-    {% endif %}
 
     {% if summary.settled %}
-    <div class="card">
-        <h2 class="card-title">{% trans "Paid off" %}</h2>
-        <ul class="rows">
-            {% for debt in summary.settled %}
-            <li class="row">
-                <div>
-                    <div class="row-name"><bdi>{{ debt.lender }}</bdi>{% if debt.note %}<span class="meta"><bdi>{{ debt.note }}</bdi></span>{% endif %}</div>
-                    <div class="meta masked">{{ debt.amount|money }}</div>
-                </div>
-                <div class="row-actions">
-                    <a href="{% url 'debt_details' debt.id %}" class="btn btn-secondary btn-sm" aria-label="{% blocktrans with name=debt.lender %}Details of {{ name }}{% endblocktrans %}">{% trans "Details" %}</a>
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
+    <section class="card">
+        <h2 class="heading">{% trans "Paid off" %}</h2>
+        <div class="timeline plain">{% for other in summary.settled %}<a href="{% url 'debt_details' other.id %}"{% if other.id == debt.id %} aria-current="true"{% endif %}>
+            <span class="debt-name">{% icon other.symbol %}<span><b><bdi>{{ other.lender }}</bdi></b><small>{{ other.get_kind_display }}</small></span></span>
+            <span class="ends"><b class="secret">{{ other.amount|short_money }}</b></span></a>{% endfor %}</div>
+    </section>
     {% endif %}
+</div>
 {% endif %}
 {% endblock %}

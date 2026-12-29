@@ -17,7 +17,7 @@ from .forms import SavingsGoalForm, PreferencesForm, ContributionForm, WishlistI
 from datetime import date, timedelta
 
 from debts.summary import debt_summary
-from expenses.summary import month_summary
+from expenses.summary import month_summary, recent_trend
 
 
 def salary_month(moment, salary_day):
@@ -30,14 +30,24 @@ def salary_month(moment, salary_day):
 # Create your views here.
 @login_required(login_url='login')
 def home(request):
-    goals = list(SavingsGoal.objects.filter(user=request.user))
-    spending = month_summary(request.user, timezone.localdate())
+    today = timezone.localdate()
     owing = debt_summary(request.user)
     if not (owing['open'] or owing['settled']):
         owing = None
+    trend = recent_trend(request.user, today)
+    return render(request, 'home.html', {
+        'spending': month_summary(request.user, today),
+        'owing': owing,
+        'trend': trend,
+        'is_new': not (owing or request.user.expenses.exists() or request.user.savings_goals.exists()),
+    })
 
+
+def savings_summary(user):
+    """Totals, monthly saving and the nearest date, across all of a user's goals."""
+    goals = list(SavingsGoal.objects.filter(user=user))
     if not goals:
-        return render(request, 'home.html', {'has_goals': False, 'spending': spending, 'owing': owing})
+        return {'has_goals': False}
 
     today = date.today()
     total_saved = 0
@@ -67,10 +77,10 @@ def home(request):
     upcoming_goal = (ahead or overdue or [None])[0]
     also_overdue = overdue if ahead else []
 
-    preferences = Preferences.of(request.user)
+    preferences = Preferences.of(user)
     # Deposits and withdrawals per salary month, newest first, for the last six months
     by_month = {}
-    for c in Contribution.objects.filter(savings_goal__user=request.user):
+    for c in Contribution.objects.filter(savings_goal__user=user):
         row = by_month.setdefault(salary_month(c.date, preferences.salary_day), {'deposited': 0, 'withdrawn': 0})
         row['withdrawn' if c.transaction_type == Contribution.WITHDRAWAL else 'deposited'] += c.amount
     monthly = []
@@ -88,10 +98,8 @@ def home(request):
 
     overall_percentage = int(total_funded * 100 // total_target) if total_target > 0 else 0
 
-    return render(request, 'home.html', {
+    return {
         'has_goals': True,
-        'spending': spending,
-        'owing': owing,
         'total_saved': total_saved,
         'total_target': total_target,
         'goal_count': sum(not g.completed_on for g in goals),
@@ -107,7 +115,8 @@ def home(request):
         'monthly_target_percentage': min(int(deposited * 100 // target), 100) if target else 0,
         'upcoming_goal': upcoming_goal,
         'also_overdue': also_overdue,
-    })
+    }
+
 
 def register(request):
     form = CreateUserForm()
@@ -213,7 +222,10 @@ def manage_savings_goal(request, goal_id=None):
         goals.sort(key=lambda g: g.progress_percentage, reverse=(sort_by == 'progress_desc'))
 
     return render(request, 'savings_goals.html', {
+        **savings_summary(request.user),
         'form': form,
+        # The form is its own step: opened by the New goal button, or while editing or fixing one
+        'show_form': bool(goal or 'new' in request.GET or form.is_bound),
         'goal': goal,
         'goals': goals,
         'accomplished': SavingsGoal.objects.filter(user=request.user, completed_on__isnull=False).order_by('-completed_on', '-id'),

@@ -1,0 +1,6 @@
+{% load i18n %}{% load currency %}{% load ui %}
+<a class="item" href="{% url 'edit_expense' expense.id %}" data-modal>
+    <span class="medallion">{% icon expense.category %}</span>
+    <span class="item-main"><b><bdi>{{ expense.note|default:expense.get_category_display }}</bdi></b><small>{{ expense.get_category_display }} · {{ expense.spent_on|date:"j M" }}{% if expense.withdrawal %} · {% blocktrans with goal=expense.withdrawal.savings_goal.name %}from <bdi>{{ goal }}</bdi>{% endblocktrans %}{% endif %}</small></span>
+    <strong><bdi dir="ltr">−&#8198;{{ expense.amount|money }}</bdi></strong>
+</a>
